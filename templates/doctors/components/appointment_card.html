@@ -1,0 +1,46 @@
+<div class="appointment-card {% if appointment.status == 'completed' %}completed{% elif appointment.status == 'cancelled' %}cancelled{% elif appointment.status == 'in_progress' %}in-progress{% endif %}">
+    <div class="appointment-time">
+        <span class="time">{{ appointment.appointment_date|date:"g:i A" }}</span>
+        <span class="duration">30 min</span>
+    </div>
+    <div class="appointment-details">
+        <div class="patient-info">
+            <div class="patient-avatar">
+                {% if appointment.patient.user.profile_picture %}
+                    <img src="{{ appointment.patient.user.profile_picture.url }}" alt="{{ appointment.patient.user.get_full_name }}">
+                {% else %}
+                    <span class="avatar-placeholder">{{ appointment.patient.user.get_full_name|slice:":1" }}</span>
+                {% endif %}
+            </div>
+            <div class="patient-name">
+                <h6>{{ appointment.patient.user.get_full_name }}</h6>
+                <span class="patient-id">{{ appointment.patient.patient_id }}</span>
+            </div>
+        </div>
+        <div class="appointment-info">
+            <p class="appointment-reason">{{ appointment.reason|truncatewords:10 }}</p>
+            <div class="appointment-meta">
+                <span class="badge badge-{{ appointment.status }}">{{ appointment.status|title }}</span>
+                <span class="appointment-type">{{ appointment.appointment_type|title }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="appointment-actions">
+        {% if appointment.status == 'scheduled' or appointment.status == 'confirmed' %}
+            <a href="#" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#startConsultationModal" data-appointment-id="{{ appointment.id }}">
+                <i class="bi bi-play-circle"></i> Start
+            </a>
+        {% elif appointment.status == 'in_progress' %}
+            <a href="{% url 'doctors:patient_history' appointment.patient.patient_id %}" class="btn btn-sm btn-success">
+                <i class="bi bi-file-medical"></i> Consult
+            </a>
+        {% elif appointment.status == 'completed' %}
+            <a href="{% url 'doctors:patient_history' appointment.patient.patient_id %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye"></i> View
+            </a>
+        {% endif %}
+        <button class="btn btn-sm btn-outline-secondary" onclick="showAppointmentDetails({{ appointment.id }})">
+            <i class="bi bi-three-dots"></i>
+        </button>
+    </div>
+</div>

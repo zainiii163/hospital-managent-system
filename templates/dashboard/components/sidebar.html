@@ -1,0 +1,252 @@
+{% load static %}
+<aside class="sidebar {% if layout.sidebar_collapsed %}collapsed{% endif %}" id="sidebar" data-aos="fade-right">
+    <!-- Brand Section -->
+    <div class="sidebar-brand">
+        <div class="d-flex align-items-center gap-2">
+            <div class="brand-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <span class="brand-text">MedCare</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+    </div>
+    
+    <!-- User Profile Card -->
+    <div class="sidebar-user-card">
+        <div class="user-avatar-wrapper">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="user-status"></div>
+        </div>
+        <div class="user-info-text">
+            <h6 class="user-name">{{ request.user.get_full_name|default:request.user.email }}</h6>
+            <p class="user-role">{{ request.user.get_role_display|default:'User' }}</p>
+        </div>
+    </div>
+    
+    <!-- Navigation (role-specific, from ROLE_MENUS config) -->
+    <nav class="sidebar-nav">
+        {% include 'dashboard/components/sidebar_menu.html' %}
+    </nav>
+    
+    <!-- Logout Button -->
+    <div class="sidebar-footer">
+        <a href="{% url 'logout' %}" class="sidebar-item logout-item">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+</aside>
+
+<style>
+.sidebar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-brand {
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.brand-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.brand-text {
+    color: white;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-toggle {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.sidebar-toggle:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(180deg);
+}
+
+.sidebar-user-card {
+    margin: 1.5rem;
+    padding: 1.25rem;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.user-avatar-wrapper {
+    position: relative;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.user-status {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    background: #10b981;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+.user-info-text h6 {
+    color: white;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+}
+
+.user-info-text p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+    margin-bottom: 0;
+}
+
+.sidebar-nav {
+    padding: 0 1rem;
+    flex: 1;
+}
+
+.nav-section {
+    margin-bottom: 1.5rem;
+}
+
+.nav-section-title {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0.5rem 1rem;
+    display: block;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
+    color: rgba(255, 255, 255, 0.8);
+    border-radius: 0.75rem;
+    margin-bottom: 0.25rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    background: white;
+    border-radius: 0 3px 3px 0;
+    transition: height 0.3s ease;
+}
+
+.sidebar-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    transform: translateX(5px);
+}
+
+.sidebar-item.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-item.active::before {
+    height: 60%;
+}
+
+.sidebar-item i {
+    width: 24px;
+    text-align: center;
+    font-size: 1rem;
+}
+
+.sidebar-item span {
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.sidebar-item .badge {
+    margin-left: auto;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.6rem;
+}
+
+.sidebar-footer {
+    padding: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logout-item {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+}
+
+.logout-item:hover {
+    background: rgba(239, 68, 68, 0.3);
+    color: white;
+}
+
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .user-info-text,
+.sidebar.collapsed .sidebar-item span,
+.sidebar.collapsed .nav-section-title,
+.sidebar.collapsed .sidebar-footer {
+    display: none;
+}
+
+.sidebar.collapsed .sidebar-user-card {
+    justify-content: center;
+    padding: 1rem;
+}
+</style>

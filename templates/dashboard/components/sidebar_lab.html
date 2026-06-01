@@ -1,0 +1,15 @@
+        <div class="nav-section">
+            <span class="nav-section-title">Laboratory</span>
+            <a href="/laboratory/" class="sidebar-item {% if request.path == '/laboratory/' or '/laboratory/dashboard' in request.path %}active{% endif %}">
+                <i class="fas fa-flask"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/laboratory/requests/" class="sidebar-item {% if '/laboratory/requests' in request.path %}active{% endif %}">
+                <i class="fas fa-vial"></i>
+                <span>Lab Requests</span>
+            </a>
+            <a href="/laboratory/tests/" class="sidebar-item {% if '/laboratory/tests' in request.path %}active{% endif %}">
+                <i class="fas fa-microscope"></i>
+                <span>Test Catalog</span>
+            </a>
+        </div>

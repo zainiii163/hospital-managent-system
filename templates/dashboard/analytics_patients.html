@@ -1,0 +1,258 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Patient Statistics - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Patient Statistics</h1>
+    <p class="page-subtitle">Track and analyze patient demographics and metrics</p>
+</div>
+
+<!-- Patient Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-3">
+        <div class="stat-card primary">
+            <div class="stat-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Total Patients</h6>
+                <h3 class="stat-value">{{ patient_data.total }}</h3>
+                <p class="stat-subtext">Registered patients</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card success">
+            <div class="stat-icon">
+                <i class="bi bi-person-check"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Active</h6>
+                <h3 class="stat-value">{{ patient_data.active_patients }}</h3>
+                <p class="stat-subtext">Currently active</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card warning">
+            <div class="stat-icon">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">New This Month</h6>
+                <h3 class="stat-value">{{ patient_data.new_this_month }}</h3>
+                <p class="stat-subtext">New registrations</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card info">
+            <div class="stat-icon">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Growth Rate</h6>
+                <h3 class="stat-value">12.5%</h3>
+                <p class="stat-subtext">Monthly increase</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Charts -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">Patients by Gender</h5>
+                    <p class="chart-subtitle">Gender distribution</p>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="genderChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">Patients by Blood Group</h5>
+                    <p class="chart-subtitle">Blood group distribution</p>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="bloodGroupChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Registration Trend -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">Patient Registration Trend</h5>
+                    <p class="chart-subtitle">New patient registrations over time</p>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="registrationTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Age Distribution -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">Age Distribution</h5>
+                    <p class="chart-subtitle">Patient age groups</p>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="ageDistributionChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/templates/dashboard/dashboard.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#94a3b8' : '#6c757d';
+    const gridColor = isDark ? '#334155' : '#e9ecef';
+    
+    // Gender Chart
+    const genderCtx = document.getElementById('genderChart');
+    if (genderCtx) {
+        new Chart(genderCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Male', 'Female', 'Other'],
+                datasets: [{
+                    data: [45, 52, 3],
+                    backgroundColor: ['#4361ee', '#ef476f', '#ffd166'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: textColor, usePointStyle: true, padding: 20 }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Blood Group Chart
+    const bloodCtx = document.getElementById('bloodGroupChart');
+    if (bloodCtx) {
+        new Chart(bloodCtx, {
+            type: 'bar',
+            data: {
+                labels: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
+                datasets: [{
+                    label: 'Patients',
+                    data: [120, 45, 98, 35, 25, 12, 150, 40],
+                    backgroundColor: '#4361ee',
+                    borderRadius: 8,
+                    barThickness: 25
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: textColor } },
+                    y: { grid: { color: gridColor }, ticks: { color: textColor } }
+                }
+            }
+        });
+    }
+    
+    // Registration Trend Chart
+    const trendCtx = document.getElementById('registrationTrendChart');
+    if (trendCtx) {
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'New Patients',
+                    data: [45, 52, 48, 55, 60, 58, 65, 70, 68, 75, 80, 85],
+                    borderColor: '#4361ee',
+                    backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: textColor } },
+                    y: { grid: { color: gridColor }, ticks: { color: textColor } }
+                }
+            }
+        });
+    }
+    
+    // Age Distribution Chart
+    const ageCtx = document.getElementById('ageDistributionChart');
+    if (ageCtx) {
+        new Chart(ageCtx, {
+            type: 'bar',
+            data: {
+                labels: ['0-18', '19-30', '31-45', '46-60', '61-75', '75+'],
+                datasets: [{
+                    label: 'Patients',
+                    data: [85, 120, 150, 130, 90, 45],
+                    backgroundColor: ['#4361ee', '#06d6a0', '#ffd166', '#ef476f', '#118ab2', '#7209b7'],
+                    borderRadius: 8,
+                    barThickness: 40
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: textColor } },
+                    y: { grid: { color: gridColor }, ticks: { color: textColor } }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

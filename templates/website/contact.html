@@ -1,0 +1,204 @@
+{% extends 'website/base.html' %}
+
+{% block title %}
+Contact Us - MedCare Hospital
+{% endblock %}
+
+{% block meta_description %}
+Get in touch with MedCare Hospital. Find our location, contact information, and reach out for appointments or inquiries.
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="min-height: 60vh;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-12 text-center">
+                <div class="hero-content">
+                    <h1 class="hero-title">Contact Us</h1>
+                    <p class="hero-subtitle">We're here to help you 24/7</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Information -->
+<section class="section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="glass-card p-5 h-100 text-center">
+                    <div class="service-icon mx-auto mb-4">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h4>Our Location</h4>
+                    <p class="text-secondary">123 Healthcare Avenue<br>Medical City, MC 12345<br>United States</p>
+                    <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Get Directions</a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass-card p-5 h-100 text-center">
+                    <div class="service-icon mx-auto mb-4">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <h4>Phone Numbers</h4>
+                    <p class="text-secondary">
+                        <strong>Emergency:</strong><br>
+                        <a href="tel:+1234567890" class="text-primary text-decoration-none">+1 (234) 567-890</a><br><br>
+                        <strong>General:</strong><br>
+                        <a href="tel:+1234567891" class="text-primary text-decoration-none">+1 (234) 567-891</a>
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass-card p-5 h-100 text-center">
+                    <div class="service-icon mx-auto mb-4">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <h4>Email Us</h4>
+                    <p class="text-secondary">
+                        <strong>General Inquiries:</strong><br>
+                        <a href="mailto:info@medcare.com" class="text-primary text-decoration-none">info@medcare.com</a><br><br>
+                        <strong>Appointments:</strong><br>
+                        <a href="mailto:appointments@medcare.com" class="text-primary text-decoration-none">appointments@medcare.com</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Form & Map -->
+<section class="section bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="glass-card p-5">
+                    <h3 class="mb-4">Send Us a Message</h3>
+                    <form id="contactForm" data-validate>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone">
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject *</label>
+                            <select class="form-control" id="subject" required>
+                                <option value="">Select a subject</option>
+                                <option value="general">General Inquiry</option>
+                                <option value="appointment">Appointment Request</option>
+                                <option value="billing">Billing Question</option>
+                                <option value="feedback">Feedback</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message *</label>
+                            <textarea class="form-control" id="message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill w-100">
+                            <i class="fas fa-paper-plane me-2"></i>Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-card p-0 overflow-hidden h-100">
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d387193.30591910525!2d-74.25986548248684!3d40.69714941932609!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c24fa5d33f083b%3A0xc80b8f06e177fe62!2sNew%20York%2C%20NY%2C%20USA!5e0!3m2!1sen!2s!4v1631234567890!5m2!1sen!2s" 
+                        width="100%" 
+                        height="100%" 
+                        style="border:0; min-height: 500px;" 
+                        allowfullscreen="" 
+                        loading="lazy">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Working Hours -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Working Hours</h2>
+        <p class="section-subtitle">Our departments operate on the following schedule</p>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-card p-5">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <h5 class="text-primary">Emergency Department</h5>
+                                <p class="text-secondary">24 Hours / 7 Days a Week</p>
+                            </div>
+                            <div class="mb-4">
+                                <h5 class="text-primary">Outpatient Services</h5>
+                                <p class="text-secondary">Monday - Friday: 8:00 AM - 8:00 PM</p>
+                                <p class="text-secondary">Saturday: 9:00 AM - 5:00 PM</p>
+                                <p class="text-secondary">Sunday: Closed</p>
+                            </div>
+                            <div class="mb-4">
+                                <h5 class="text-primary">Laboratory</h5>
+                                <p class="text-secondary">Monday - Saturday: 7:00 AM - 7:00 PM</p>
+                                <p class="text-secondary">Sunday: 8:00 AM - 2:00 PM</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <h5 class="text-primary">Radiology</h5>
+                                <p class="text-secondary">Monday - Friday: 7:00 AM - 9:00 PM</p>
+                                <p class="text-secondary">Saturday: 8:00 AM - 6:00 PM</p>
+                                <p class="text-secondary">Sunday: 9:00 AM - 3:00 PM</p>
+                            </div>
+                            <div class="mb-4">
+                                <h5 class="text-primary">Pharmacy</h5>
+                                <p class="text-secondary">24 Hours / 7 Days a Week</p>
+                            </div>
+                            <div class="mb-4">
+                                <h5 class="text-primary">Administration</h5>
+                                <p class="text-secondary">Monday - Friday: 9:00 AM - 5:00 PM</p>
+                                <p class="text-secondary">Saturday - Sunday: Closed</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Social Media -->
+<section class="section bg-light">
+    <div class="container">
+        <div class="text-center">
+            <h3 class="mb-4">Connect With Us</h3>
+            <p class="text-secondary mb-4">Follow us on social media for health tips, news, and updates</p>
+            <div class="social-links">
+                <a href="#" class="btn btn-primary btn-lg rounded-circle me-3"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="btn btn-info btn-lg rounded-circle me-3"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="btn btn-danger btn-lg rounded-circle me-3"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="btn btn-primary btn-lg rounded-circle me-3"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="btn btn-danger btn-lg rounded-circle"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        initContactForm();
+    });
+</script>
+{% endblock %}

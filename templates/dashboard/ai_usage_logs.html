@@ -1,0 +1,48 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0"><i class="fas fa-robot me-2"></i>AI Service Usage Logs</h2>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>User</th>
+                            <th>Service</th>
+                            <th>Patient</th>
+                            <th>Status</th>
+                            <th>Model</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.created_at|date:"M d, Y H:i" }}</td>
+                            <td>{{ log.user.get_full_name|default:log.user.email }}</td>
+                            <td><span class="badge bg-primary">{{ log.service_type }}</span></td>
+                            <td>{{ log.patient.user.get_full_name|default:"—" }}</td>
+                            <td>
+                                <span class="badge {% if log.status == 'completed' %}bg-success{% else %}bg-warning{% endif %}">
+                                    {{ log.status }}
+                                </span>
+                            </td>
+                            <td><small class="text-muted">{{ log.model_used|default:"—" }}</small></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No AI service logs recorded yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

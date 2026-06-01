@@ -1,0 +1,35 @@
+        <div class="nav-section">
+            <span class="nav-section-title">Doctor Portal</span>
+            <a href="/doctor/dashboard/" class="sidebar-item {% if '/doctor/dashboard' in request.path %}active{% endif %}">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/doctor/appointments/" class="sidebar-item {% if '/doctor/appointments' in request.path %}active{% endif %}">
+                <i class="fas fa-calendar-check"></i>
+                <span>My Appointments</span>
+            </a>
+            <a href="/doctor/patients/" class="sidebar-item {% if '/doctor/patients' in request.path %}active{% endif %}">
+                <i class="fas fa-users"></i>
+                <span>My Patients</span>
+            </a>
+            <a href="/doctor/schedule/" class="sidebar-item {% if '/doctor/schedule' in request.path %}active{% endif %}">
+                <i class="fas fa-clock"></i>
+                <span>Schedule</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-section-title">AI Tools</span>
+            <a href="/ai/symptom-checker/" class="sidebar-item {% if 'symptom-checker' in request.path %}active{% endif %}">
+                <i class="fas fa-stethoscope"></i>
+                <span>Symptom Checker</span>
+            </a>
+            <a href="/ai/report-analyzer/" class="sidebar-item {% if 'report-analyzer' in request.path %}active{% endif %}">
+                <i class="fas fa-file-medical-alt"></i>
+                <span>Report Analyzer</span>
+            </a>
+            <a href="/ai/chatbot/" class="sidebar-item {% if 'chatbot' in request.path %}active{% endif %}">
+                <i class="fas fa-robot"></i>
+                <span>AI Assistant</span>
+            </a>
+        </div>

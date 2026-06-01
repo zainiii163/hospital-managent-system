@@ -1,0 +1,434 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Staff Management - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+<style>
+.role-badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.5rem;
+    text-transform: capitalize;
+}
+.role-admin { background-color: rgba(114, 9, 183, 0.15); color: #7209b7; }
+.role-doctor { background-color: rgba(67, 97, 238, 0.15); color: #4361ee; }
+.role-receptionist { background-color: rgba(76, 201, 240, 0.15); color: #4cc9f0; }
+.role-pharmacist { background-color: rgba(247, 37, 133, 0.15); color: #f72585; }
+.role-lab_staff { background-color: rgba(255, 186, 8, 0.15); color: #ffba08; }
+
+.status-switch {
+    width: 2.25rem;
+    height: 1.25rem;
+    cursor: pointer;
+}
+.search-box-container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="page-title">Staff Management</h1>
+        <p class="page-subtitle">Register and manage hospital operators and system administrators</p>
+    </div>
+    <div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+            <i class="bi bi-person-plus-fill me-2"></i>Add Staff Member
+        </button>
+    </div>
+</div>
+
+<!-- Staff Role Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-3">
+        <div class="stat-card primary">
+            <div class="stat-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Total Operators</h6>
+                <h3 class="stat-value">{{ staff_users|length }}</h3>
+                <p class="stat-subtext">System users</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card success">
+            <div class="stat-icon">
+                <i class="bi bi-telephone-inbound-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Receptionists</h6>
+                <h3 class="stat-value" id="receptionistCount">0</h3>
+                <p class="stat-subtext">Active desk</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card warning">
+            <div class="stat-icon">
+                <i class="bi bi-capsule"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Pharmacists</h6>
+                <h3 class="stat-value" id="pharmacistCount">0</h3>
+                <p class="stat-subtext">Dispensary managers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card info">
+            <div class="stat-icon">
+                <i class="bi bi-eyedropper"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Lab Staff</h6>
+                <h3 class="stat-value" id="labStaffCount">0</h3>
+                <p class="stat-subtext">Laboratory technicians</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and List Table -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="search-box-container mb-4">
+            <form method="get" class="row g-3 align-items-center">
+                <div class="col-12 col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" name="search" class="form-control border-start-0 ps-0" placeholder="Search by name, email or username..." value="{{ search_query }}">
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <select name="role" class="form-select">
+                        <option value="">All Roles</option>
+                        {% for value, label in roles %}
+                            {% if value != 'patient' %}
+                                <option value="{{ value }}" {% if role_filter == value %}selected{% endif %}>{{ label }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-md-3 d-grid d-md-block">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="{% url 'dashboard:staff_management' %}" class="btn btn-outline-secondary ms-md-2">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-widget">
+            <div class="widget-header">
+                <h5 class="widget-title">Hospital Operators</h5>
+            </div>
+            <div class="widget-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Phone</th>
+                                <th>Joined Date</th>
+                                <th>Active Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in staff_users %}
+                            <tr id="staff-row-{{ member.id }}">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar bg-light text-primary me-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; border-radius: 50%;">
+                                            <i class="bi bi-person-fill"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">{{ member.get_full_name }}</div>
+                                            <small class="text-muted">@{{ member.username }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ member.email }}</td>
+                                <td>
+                                    <span class="role-badge role-{{ member.role }}">
+                                        {{ member.get_role_display }}
+                                    </span>
+                                </td>
+                                <td>{{ member.phone_number|default:"-" }}</td>
+                                <td>{{ member.created_at|date:"Y-m-d" }}</td>
+                                <td>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input status-switch" type="checkbox" role="switch" 
+                                               {% if member.is_active %}checked{% endif %}
+                                               {% if member == request.user %}disabled{% endif %}
+                                               onchange="toggleStatus('{{ member.id }}', this)">
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    {% if member != request.user %}
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteStaff('{{ member.id }}', '{{ member.get_full_name }}')" title="Delete Member">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                    {% else %}
+                                    <span class="badge bg-light text-muted">You</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">No staff members found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal fade" id="addStaffModal" tabindex="-1" aria-labelledby="addStaffModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="addStaffModalLabel"><i class="bi bi-person-plus-fill me-2"></i>Add Staff Member</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addStaffForm" onsubmit="submitStaffForm(event)">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div id="modalErrorMessage" class="alert alert-danger d-none"></div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">First Name</label>
+                            <input type="text" name="first_name" class="form-control" placeholder="e.g. John" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" placeholder="e.g. Doe" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Email Address</label>
+                            <input type="email" name="email" class="form-control" placeholder="name@hospital.com" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Role Type</label>
+                            <select name="role" class="form-select" id="roleSelect" required onchange="toggleDoctorFields()">
+                                <option value="receptionist" selected>Receptionist</option>
+                                <option value="pharmacist">Pharmacist</option>
+                                <option value="lab_staff">Lab Staff</option>
+                                <option value="doctor">Doctor</option>
+                                <option value="admin">System Admin</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Phone Number</label>
+                            <input type="text" name="phone_number" class="form-control" placeholder="e.g. +1 234 567 890">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Login Password</label>
+                            <input type="password" name="password" class="form-control" placeholder="Set password" required minlength="8">
+                        </div>
+                        
+                        <!-- Doctor-specific fields -->
+                        <div id="doctorFields" class="d-none">
+                            <hr class="my-3">
+                            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person-badge me-2"></i>Doctor Information</h6>
+                            
+                            <div class="col-12">
+                                <label class="form-label fw-bold">License Number</label>
+                                <input type="text" name="license_number" class="form-control" placeholder="e.g. LIC123456">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Qualification</label>
+                                <input type="text" name="qualification" class="form-control" placeholder="e.g. M.B.B.S, M.D." value="M.B.B.S">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Department</label>
+                                <select name="department" class="form-select">
+                                    <option value="">Select Department</option>
+                                    {% for dept in departments %}
+                                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Specializations</label>
+                                <div class="border rounded p-3" style="max-height: 150px; overflow-y: auto;">
+                                    {% for spec in specializations %}
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="specializations" value="{{ spec.id }}" id="spec_{{ spec.id }}">
+                                            <label class="form-check-label" for="spec_{{ spec.id }}">{{ spec.name }}</label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Experience (Years)</label>
+                                <input type="number" name="experience_years" class="form-control" placeholder="e.g. 5" min="0" value="0">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Consultation Fee ($)</label>
+                                <input type="number" name="consultation_fee" class="form-control" placeholder="e.g. 50" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Available From</label>
+                                <input type="time" name="available_from" class="form-control">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Available To</label>
+                                <input type="time" name="available_to" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Bio</label>
+                                <textarea name="bio" class="form-control" rows="3" placeholder="Brief professional biography..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveStaffBtn">Create Operator</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Count roles
+    let recs = 0, phar = 0, labs = 0;
+    {% for member in staff_users %}
+        {% if member.role == 'receptionist' %} recs++; {% endif %}
+        {% if member.role == 'pharmacist' %} phar++; {% endif %}
+        {% if member.role == 'lab_staff' %} labs++; {% endif %}
+    {% endfor %}
+    document.getElementById('receptionistCount').textContent = recs;
+    document.getElementById('pharmacistCount').textContent = phar;
+    document.getElementById('labStaffCount').textContent = labs;
+});
+
+function toggleDoctorFields() {
+    const roleSelect = document.getElementById('roleSelect');
+    const doctorFields = document.getElementById('doctorFields');
+    
+    if (roleSelect.value === 'doctor') {
+        doctorFields.classList.remove('d-none');
+    } else {
+        doctorFields.classList.add('d-none');
+    }
+}
+
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+function submitStaffForm(event) {
+    event.preventDefault();
+    const btn = document.getElementById('saveStaffBtn');
+    const form = document.getElementById('addStaffForm');
+    const errMsg = document.getElementById('modalErrorMessage');
+    
+    btn.disabled = true;
+    btn.textContent = 'Registering...';
+    errMsg.classList.add('d-none');
+    
+    fetch("{% url 'dashboard:staff_create' %}", {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken
+        },
+        body: new FormData(form)
+    })
+    .then(response => response.json().then(data => ({ status: response.status, body: data })))
+    .then(res => {
+        if (res.status === 200) {
+            // Success! Reload to reflect additions
+            location.reload();
+        } else {
+            btn.disabled = false;
+            btn.textContent = 'Create Operator';
+            errMsg.textContent = res.body.error || 'Failed to create staff member.';
+            errMsg.classList.remove('d-none');
+        }
+    })
+    .catch(err => {
+        btn.disabled = false;
+        btn.textContent = 'Create Operator';
+        errMsg.textContent = 'A system error occurred. Please try again.';
+        errMsg.classList.remove('d-none');
+    });
+}
+
+function toggleStatus(userId, checkbox) {
+    const origState = checkbox.checked;
+    checkbox.disabled = true;
+    
+    fetch(`/admin-dashboard/staff/${userId}/toggle-status/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken
+        }
+    })
+    .then(response => {
+        checkbox.disabled = false;
+        if (!response.ok) {
+            checkbox.checked = !origState;
+            alert('Failed to change operator status.');
+        }
+    })
+    .catch(err => {
+        checkbox.disabled = false;
+        checkbox.checked = !origState;
+        alert('Network connection error.');
+    });
+}
+
+function deleteStaff(userId, name) {
+    if (confirm(`Are you absolutely sure you want to delete ${name} from the system?`)) {
+        fetch(`/admin-dashboard/staff/${userId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Remove row with animation
+                const row = document.getElementById(`staff-row-${userId}`);
+                if (row) {
+                    row.style.transition = 'all 0.5s ease';
+                    row.style.opacity = '0';
+                    row.style.transform = 'translateX(-20px)';
+                    setTimeout(() => {
+                        row.remove();
+                        // Decrement operators count
+                        location.reload();
+                    }, 500);
+                }
+            } else {
+                alert(data.error || 'Failed to delete operator.');
+            }
+        })
+        .catch(err => {
+            alert('Network connection error.');
+        });
+    }
+}
+</script>
+{% endblock %}

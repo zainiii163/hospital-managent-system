@@ -1,0 +1,60 @@
+<div class="patient-card">
+    <div class="patient-header">
+        <div class="patient-avatar">
+            {% if patient.user.profile_picture %}
+                <img src="{{ patient.user.profile_picture.url }}" alt="{{ patient.user.get_full_name }}">
+            {% else %}
+                <span class="avatar-placeholder">{{ patient.user.get_full_name|slice:":1" }}</span>
+            {% endif %}
+        </div>
+        <div class="patient-basic-info">
+            <h6 class="patient-name">{{ patient.user.get_full_name }}</h6>
+            <span class="patient-id">{{ patient.patient_id }}</span>
+            <span class="patient-age">{{ patient.age }} years</span>
+        </div>
+        <div class="patient-badges">
+            {% if patient.blood_group %}
+                <span class="badge bg-danger">{{ patient.blood_group }}</span>
+            {% endif %}
+            <span class="badge bg-info">{{ patient.gender|title }}</span>
+        </div>
+    </div>
+    <div class="patient-body">
+        <div class="patient-details-grid">
+            <div class="detail-item">
+                <i class="bi bi-telephone"></i>
+                <span>{{ patient.phone_number }}</span>
+            </div>
+            <div class="detail-item">
+                <i class="bi bi-envelope"></i>
+                <span>{{ patient.user.email }}</span>
+            </div>
+            <div class="detail-item">
+                <i class="bi bi-geo-alt"></i>
+                <span>{{ patient.address|truncatewords:5 }}</span>
+            </div>
+        </div>
+        {% if patient.allergies %}
+            <div class="patient-alerts">
+                <div class="alert alert-danger alert-sm">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Allergies:</strong> {{ patient.allergies }}
+                </div>
+            </div>
+        {% endif %}
+        {% if patient.chronic_conditions %}
+            <div class="patient-conditions">
+                <small class="text-muted">Chronic Conditions:</small>
+                <p class="mb-0">{{ patient.chronic_conditions }}</p>
+            </div>
+        {% endif %}
+    </div>
+    <div class="patient-footer">
+        <a href="{% url 'doctors:patient_history' patient.patient_id %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-file-medical"></i> View History
+        </a>
+        <a href="#" class="btn btn-sm btn-outline-secondary" onclick="addPatientNote({{ patient.id }})">
+            <i class="bi bi-plus-circle"></i> Add Note
+        </a>
+    </div>
+</div>

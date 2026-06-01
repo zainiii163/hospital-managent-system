@@ -1,0 +1,190 @@
+{% extends 'website/base.html' %}
+
+{% block title %}
+Departments - MedCare Hospital
+{% endblock %}
+
+{% block meta_description %}
+Explore our comprehensive medical departments offering specialized healthcare services across various fields.
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="min-height: 60vh;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-12 text-center">
+                <div class="hero-content">
+                    <h1 class="hero-title">Our Departments</h1>
+                    <p class="hero-subtitle">Specialized care across 25 medical departments</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filter Buttons -->
+<section class="section bg-light pt-4 pb-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <button class="btn btn-primary filter-btn active me-2 mb-2" data-filter="all">All</button>
+            <button class="btn btn-outline-primary filter-btn me-2 mb-2" data-filter="clinical">Clinical</button>
+            <button class="btn btn-outline-primary filter-btn me-2 mb-2" data-filter="surgical">Surgical</button>
+            <button class="btn btn-outline-primary filter-btn me-2 mb-2" data-filter="diagnostic">Diagnostic</button>
+            <button class="btn btn-outline-primary filter-btn mb-2" data-filter="support">Support</button>
+        </div>
+    </div>
+</section>
+
+<!-- Departments Grid -->
+<section class="section pb-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="clinical">
+                    <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400&h=200&fit=crop" alt="Cardiology" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-heartbeat text-primary me-2"></i>Cardiology</h4>
+                        <p class="card-text">Comprehensive heart care including diagnostics, treatment, and rehabilitation for all cardiac conditions.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="clinical">
+                    <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400&h=200&fit=crop" alt="Neurology" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-brain text-primary me-2"></i>Neurology</h4>
+                        <p class="card-text">Expert diagnosis and treatment of brain, spine, and nervous system disorders using advanced technology.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="surgical">
+                    <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&h=200&fit=crop" alt="Orthopedics" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-bone text-primary me-2"></i>Orthopedics</h4>
+                        <p class="card-text">Specialized care for bones, joints, muscles, and ligaments including sports medicine and joint replacement.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="clinical">
+                    <img src="https://images.unsplash.com/photo-1584515933487-779824d29309?w=400&h=200&fit=crop" alt="Pediatrics" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-baby text-primary me-2"></i>Pediatrics</h4>
+                        <p class="card-text">Compassionate healthcare for infants, children, and adolescents with specialized pediatric care.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="surgical">
+                    <img src="https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=400&h=200&fit=crop" alt="General Surgery" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-procedures text-primary me-2"></i>General Surgery</h4>
+                        <p class="card-text">Advanced surgical procedures using minimally invasive techniques for faster recovery.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="diagnostic">
+                    <img src="https://images.unsplash.com/photo-1581595219315-a187dd40c322?w=400&h=200&fit=crop" alt="Radiology" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-x-ray text-primary me-2"></i>Radiology</h4>
+                        <p class="card-text">State-of-the-art imaging services including MRI, CT, X-ray, and ultrasound for accurate diagnosis.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="diagnostic">
+                    <img src="https://images.unsplash.com/photo-1576086213369-97a306d36557?w=400&h=200&fit=crop" alt="Laboratory" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-flask text-primary me-2"></i>Laboratory</h4>
+                        <p class="card-text">Comprehensive diagnostic testing with rapid turnaround times and accurate results.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="clinical">
+                    <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?w=400&h=200&fit=crop" alt="Oncology" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-ribbon text-primary me-2"></i>Oncology</h4>
+                        <p class="card-text">Comprehensive cancer care including chemotherapy, radiation therapy, and supportive care.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="clinical">
+                    <img src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&h=200&fit=crop" alt="Emergency" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-ambulance text-primary me-2"></i>Emergency</h4>
+                        <p class="card-text">24/7 emergency care with rapid response teams and state-of-the-art trauma facilities.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="clinical">
+                    <img src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=400&h=200&fit=crop" alt="Gynecology" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-venus text-primary me-2"></i>Gynecology</h4>
+                        <p class="card-text">Women's health services including prenatal care, childbirth, and gynecological treatments.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="surgical">
+                    <img src="https://images.unsplash.com/photo-1504439468489-c8920d796a29?w=400&h=200&fit=crop" alt="Cardiac Surgery" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-heart text-primary me-2"></i>Cardiac Surgery</h4>
+                        <p class="card-text">Advanced heart surgeries including bypass, valve replacement, and minimally invasive procedures.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card department-card h-100" data-category="support">
+                    <img src="https://images.unsplash.com/photo-1584017911766-d451b3d0e843?w=400&h=200&fit=crop" alt="Pharmacy" class="card-img-top">
+                    <div class="card-body">
+                        <h4 class="card-title"><i class="fas fa-pills text-primary me-2"></i>Pharmacy</h4>
+                        <p class="card-text">In-house pharmacy with medication counseling and 24/7 prescription services.</p>
+                        <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Learn More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section bg-light">
+    <div class="container">
+        <div class="glass-card p-5 text-center">
+            <h3 class="mb-3">Need Help Choosing the Right Department?</h3>
+            <p class="text-secondary mb-4">Our team is here to guide you to the appropriate specialty for your needs.</p>
+            <a href="{% url 'website:contact' %}" class="btn btn-primary btn-lg rounded-pill me-3">
+                <i class="fas fa-phone me-2"></i>Contact Us
+            </a>
+            <a href="{% url 'website:symptom_checker' %}" class="btn btn-outline-primary btn-lg rounded-pill">
+                <i class="fas fa-robot me-2"></i>Use AI Checker
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        initDepartmentFilter();
+    });
+</script>
+{% endblock %}

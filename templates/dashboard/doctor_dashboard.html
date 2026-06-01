@@ -1,0 +1,471 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card.primary {
+    border-left-color: #667eea;
+}
+
+.stat-card.success {
+    border-left-color: #10b981;
+}
+
+.stat-card.warning {
+    border-left-color: #f59e0b;
+}
+
+.stat-card.info {
+    border-left-color: #3b82f6;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.stat-card.primary .stat-icon {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    color: #667eea;
+}
+
+.stat-card.success .stat-icon {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+    color: #10b981;
+}
+
+.stat-card.warning .stat-icon {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%);
+    color: #f59e0b;
+}
+
+.stat-card.info .stat-icon {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(29, 78, 216, 0.1) 100%);
+    color: #3b82f6;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    color: #64748b;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 992px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.card {
+    background: white;
+    border-radius: 1rem;
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1.25rem 1.5rem;
+    border-radius: 1rem 1rem 0 0;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.appointment-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+    margin-bottom: 0.75rem;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+
+.appointment-item:hover {
+    background: #f1f5f9;
+    transform: translateX(5px);
+}
+
+.appointment-item.urgent {
+    border-left-color: #ef4444;
+    background: rgba(239, 68, 68, 0.05);
+}
+
+.appointment-time {
+    text-align: center;
+    min-width: 70px;
+}
+
+.appointment-time .time {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #667eea;
+}
+
+.appointment-time .duration {
+    font-size: 0.7rem;
+    color: #64748b;
+}
+
+.appointment-info h6 {
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 0.25rem;
+}
+
+.appointment-info p {
+    color: #64748b;
+    font-size: 0.8rem;
+    margin-bottom: 0;
+}
+
+.appointment-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-icon:hover {
+    transform: scale(1.1);
+}
+
+.btn-icon.primary {
+    background: rgba(102, 126, 234, 0.1);
+    color: #667eea;
+}
+
+.btn-icon.success {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.btn-icon.info {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+}
+
+.patient-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+    margin-bottom: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.patient-card:hover {
+    background: #f1f5f9;
+}
+
+.patient-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.patient-info h6 {
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 0.25rem;
+}
+
+.patient-info p {
+    color: #64748b;
+    font-size: 0.8rem;
+    margin-bottom: 0;
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.quick-action-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 0.75rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: #1e293b;
+}
+
+.quick-action-btn:hover {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    color: #667eea;
+    transform: translateY(-2px);
+}
+
+.quick-action-btn i {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.quick-action-btn span {
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Welcome Section -->
+    <div class="mb-4" data-aos="fade-up">
+        <h2 class="fw-bold">Welcome, Dr. {{ request.user.last_name }}!</h2>
+        <p class="text-muted">Here's your schedule for today.</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid" data-aos="fade-up" data-aos-delay="100">
+        <div class="stat-card primary">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-value">{{ today_appointments|length }}</div>
+            <div class="stat-label">Today's Appointments</div>
+        </div>
+        <div class="stat-card success">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">{{ patient_count }}</div>
+            <div class="stat-label">Total Patients</div>
+        </div>
+        <div class="stat-card warning">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-value">{{ upcoming_appointments|length }}</div>
+            <div class="stat-label">Upcoming</div>
+        </div>
+        <div class="stat-card info">
+            <div class="stat-icon">
+                <i class="fas fa-file-medical"></i>
+            </div>
+            <div class="stat-value">0</div>
+            <div class="stat-label">Pending Reports</div>
+        </div>
+    </div>
+
+    <!-- Dashboard Grid -->
+    <div class="dashboard-grid">
+        <!-- Left Column -->
+        <div>
+            <!-- Today's Appointments -->
+            <div class="card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Today's Schedule</span>
+                    <span class="badge bg-primary">{{ today_appointments|length }} Appointments</span>
+                </div>
+                <div class="card-body">
+                    {% if today_appointments %}
+                        {% for appointment in today_appointments %}
+                        <div class="appointment-item {% if forloop.first %}urgent{% endif %}">
+                            <div class="appointment-time">
+                                <div class="time">{{ appointment.appointment_time|time:"g:i A" }}</div>
+                                <div class="duration">30 min</div>
+                            </div>
+                            <div class="appointment-info flex-grow-1">
+                                <h6>{{ appointment.patient.user.get_full_name }}</h6>
+                                <p>{{ appointment.appointment_type }} • {{ appointment.reason|truncatewords:8 }}</p>
+                            </div>
+                            <div class="appointment-actions">
+                                <button class="btn btn-icon primary" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-icon success" title="Start Consultation">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <button class="btn btn-icon info" title="Prescribe">
+                                    <i class="fas fa-prescription"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-check text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-3">No appointments scheduled for today</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Upcoming Appointments -->
+            <div class="card" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-header">
+                    <span>Upcoming Appointments</span>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_appointments %}
+                        {% for appointment in upcoming_appointments|slice:":5" %}
+                        <div class="appointment-item">
+                            <div class="appointment-time">
+                                <div class="time">{{ appointment.appointment_date|date:"M d" }}</div>
+                                <div class="duration">{{ appointment.appointment_time|time:"g:i A" }}</div>
+                            </div>
+                            <div class="appointment-info flex-grow-1">
+                                <h6>{{ appointment.patient.user.get_full_name }}</h6>
+                                <p>{{ appointment.appointment_type }}</p>
+                            </div>
+                            <button class="btn btn-icon info" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <p class="text-muted">No upcoming appointments</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+            <!-- Quick Actions -->
+            <div class="card" data-aos="fade-up" data-aos-delay="400">
+                <div class="card-header">
+                    <span>Quick Actions</span>
+                </div>
+                <div class="card-body">
+                    <div class="quick-actions">
+                        <a href="#" class="quick-action-btn">
+                            <i class="fas fa-user-plus"></i>
+                            <span>New Patient</span>
+                        </a>
+                        <a href="#" class="quick-action-btn">
+                            <i class="fas fa-prescription"></i>
+                            <span>Prescribe</span>
+                        </a>
+                        <a href="/ai-services/medical-reports/" class="quick-action-btn">
+                            <i class="fas fa-file-medical-alt"></i>
+                            <span>Upload Report</span>
+                        </a>
+                        <a href="/ai-services/chatbot/" class="quick-action-btn">
+                            <i class="fas fa-robot"></i>
+                            <span>AI Assistant</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Patients -->
+            <div class="card" data-aos="fade-up" data-aos-delay="500">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Recent Patients</span>
+                    <a href="#" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="patient-card">
+                        <div class="patient-avatar">
+                            JS
+                        </div>
+                        <div class="patient-info flex-grow-1">
+                            <h6>John Smith</h6>
+                            <p>Last visit: Today</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-muted"></i>
+                    </div>
+                    <div class="patient-card">
+                        <div class="patient-avatar" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                            MJ
+                        </div>
+                        <div class="patient-info flex-grow-1">
+                            <h6>Mary Johnson</h6>
+                            <p>Last visit: Yesterday</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-muted"></i>
+                    </div>
+                    <div class="patient-card">
+                        <div class="patient-avatar" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                            RB
+                        </div>
+                        <div class="patient-info flex-grow-1">
+                            <h6>Robert Brown</h6>
+                            <p>Last visit: 2 days ago</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-muted"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

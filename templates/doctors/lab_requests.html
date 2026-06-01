@@ -1,0 +1,84 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Lab Requests – Doctor Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    color: white;
+    margin-bottom: 2rem;
+}
+.page-header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.25rem; }
+.page-header p  { opacity: .85; margin-bottom: 0; }
+
+.glass-card {
+    background: rgba(255,255,255,0.97);
+    border-radius: 1.25rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    border: 1px solid rgba(255,255,255,0.4);
+    overflow: hidden;
+}
+.card-header-bar {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.card-header-bar h5 { font-weight: 700; margin: 0; color: #1e293b; }
+.table thead th { background: #f8fafc; color: #64748b; font-weight: 600; border-bottom: 2px solid #e2e8f0; padding: .9rem 1rem; }
+.table tbody td { padding: .9rem 1rem; color: #1e293b; vertical-align: middle; }
+.table tbody tr:hover { background: #f8fafc; }
+.badge-status { padding: .4rem .9rem; border-radius: 2rem; font-size: .78rem; font-weight: 600; }
+.badge-pending    { background: rgba(245,158,11,.12);  color: #d97706; }
+.badge-approved   { background: rgba(16,185,129,.12);  color: #059669; }
+.badge-in_progress{ background: rgba(59,130,246,.12);  color: #2563eb; }
+.badge-completed  { background: rgba(102,126,234,.12); color: #667eea; }
+.badge-cancelled  { background: rgba(239,68,68,.12);   color: #dc2626; }
+.empty-box { text-align:center; padding: 3rem; color: #94a3b8; }
+.empty-box i { font-size: 3rem; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" data-aos="fade-up">
+    <h1><i class="fas fa-flask me-2"></i>Lab Requests</h1>
+    <p>Manage laboratory test requests you've ordered</p>
+</div>
+
+<div class="glass-card" data-aos="fade-up" data-aos-delay="100">
+    <div class="card-header-bar">
+        <h5><i class="fas fa-list me-2 text-primary"></i>All Lab Requests</h5>
+        <span class="badge bg-primary rounded-pill">{{ lab_requests|length }}</span>
+    </div>
+    <div class="table-responsive">
+        {% if lab_requests %}
+        <table class="table mb-0">
+            <thead><tr>
+                <th>Date</th><th>Patient</th><th>Test Type</th><th>Priority</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+            {% for req in lab_requests %}
+            <tr>
+                <td>{{ req.requested_at|date:"M d, Y" }}</td>
+                <td>{{ req.patient.user.get_full_name }}</td>
+                <td>{{ req.test_type|default:"—" }}</td>
+                <td>{{ req.priority|default:"Normal" }}</td>
+                <td><span class="badge-status badge-{{ req.status|default:"pending" }}">{{ req.get_status_display|default:"Pending" }}</span></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-box">
+            <i class="fas fa-flask text-muted"></i>
+            <p class="mt-2 mb-0">No lab requests found</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

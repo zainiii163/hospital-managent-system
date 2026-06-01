@@ -1,0 +1,27 @@
+{% load static %}
+<div class="analytics-card {% if card_class %}{{ card_class }}{% endif %}">
+    <div class="card-header">
+        <div class="card-icon {{ icon_color|default:'primary' }}">
+            <i class="bi bi-{{ icon|default:'graph-up' }}"></i>
+        </div>
+        <div class="card-menu">
+            <button class="btn-icon" title="More Options">
+                <i class="bi bi-three-dots-vertical"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <h6 class="card-label">{{ label|default:'Total' }}</h6>
+        <h3 class="card-value">{{ value|default:'0' }}</h3>
+        <div class="card-trend {% if trend_positive %}positive{% else %}negative{% endif %}">
+            <i class="bi bi-{% if trend_positive %}arrow-up{% else %}arrow-down{% endif %}"></i>
+            <span>{{ trend|default:'0%' }}</span>
+            <small>vs last month</small>
+        </div>
+    </div>
+    {% if footer %}
+    <div class="card-footer">
+        <small>{{ footer }}</small>
+    </div>
+    {% endif %}
+</div>

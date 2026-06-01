@@ -1,0 +1,13 @@
+<div class="activity-log-item">
+    <div class="activity-icon {{ icon_type|default:'info' }}">
+        <i class="bi bi-{{ icon|default:'activity' }}"></i>
+    </div>
+    <div class="activity-content">
+        <h6 class="activity-title">{{ title }}</h6>
+        <p class="activity-description">{{ description }}</p>
+        <div class="activity-meta">
+            <span class="activity-user">{{ user|default:'System' }}</span>
+            <span class="activity-time">{{ time|timesince }} ago</span>
+        </div>
+    </div>
+</div>

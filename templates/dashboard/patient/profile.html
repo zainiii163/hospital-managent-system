@@ -1,0 +1,66 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2 class="mb-4"><i class="fas fa-user me-2"></i>{{ page_title }}</h2>
+    {% if saved %}
+    <div class="alert alert-success">Profile updated successfully.</div>
+    {% endif %}
+    {% if patient %}
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-control" name="first_name" value="{{ request.user.first_name }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-control" name="last_name" value="{{ request.user.last_name }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" value="{{ request.user.email }}" disabled>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-control" name="phone_number" value="{{ patient.phone_number }}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" name="address" rows="2">{{ patient.address }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Emergency Contact</label>
+                        <input type="text" class="form-control" name="emergency_contact_name" value="{{ patient.emergency_contact_name }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Emergency Phone</label>
+                        <input type="tel" class="form-control" name="emergency_contact_phone" value="{{ patient.emergency_contact_phone }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Patient ID</label>
+                        <input type="text" class="form-control" value="{{ patient.patient_id }}" disabled>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Blood Group</label>
+                        <input type="text" class="form-control" value="{{ patient.blood_group|default:'—' }}" disabled>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Date of Birth</label>
+                        <input type="text" class="form-control" value="{{ patient.date_of_birth|date:'M d, Y' }}" disabled>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-4">Save Changes</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning">No patient profile found.</div>
+    {% endif %}
+</div>
+{% endblock %}

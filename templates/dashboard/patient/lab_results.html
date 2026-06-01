@@ -1,0 +1,41 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2 class="mb-4"><i class="fas fa-vial me-2"></i>{{ page_title }} <small class="text-muted">(read-only)</small></h2>
+    {% for req in lab_requests %}
+    <div class="card shadow-sm mb-3">
+        <div class="card-header d-flex justify-content-between">
+            <span>{{ req.request_id }}</span>
+            <span class="text-muted small">{{ req.completed_at|date:"M d, Y" }}</span>
+        </div>
+        <div class="card-body p-0">
+            <table class="table mb-0">
+                <thead class="table-light"><tr><th>Test</th><th>Result</th><th>Notes</th></tr></thead>
+                <tbody>
+                    {% for item in req.items.all %}
+                    <tr>
+                        <td>{{ item.lab_test.name }}</td>
+                        <td>
+                            {% if item.result %}
+                            {{ item.result.result_value }}
+                            {% if item.result.is_abnormal %}<span class="badge bg-warning ms-1">Abnormal</span>{% endif %}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>{% if item.result %}{{ item.result.notes|default:"—" }}{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-5 text-muted">
+        <i class="fas fa-flask fa-3x mb-3"></i>
+        <p>No completed lab results yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

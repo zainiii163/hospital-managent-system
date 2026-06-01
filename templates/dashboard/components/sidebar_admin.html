@@ -1,0 +1,66 @@
+        <div class="nav-section">
+            <span class="nav-section-title">Main Menu</span>
+            <a href="{% url 'dashboard:admin_dashboard' %}" class="sidebar-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'dashboard:billing' %}" class="sidebar-item {% if request.resolver_match.url_name == 'billing' %}active{% endif %}">
+                <i class="fas fa-chart-line"></i>
+                <span>Revenue</span>
+            </a>
+            <a href="{% url 'dashboard:appointments' %}" class="sidebar-item {% if request.resolver_match.url_name == 'appointments' %}active{% endif %}">
+                <i class="fas fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="{% url 'dashboard:patients' %}" class="sidebar-item {% if request.resolver_match.url_name == 'patients' %}active{% endif %}">
+                <i class="fas fa-users"></i>
+                <span>Patients</span>
+            </a>
+            <a href="{% url 'dashboard:doctors' %}" class="sidebar-item {% if request.resolver_match.url_name == 'doctors' %}active{% endif %}">
+                <i class="fas fa-user-md"></i>
+                <span>Doctors</span>
+            </a>
+            <a href="{% url 'dashboard:staff_management' %}" class="sidebar-item {% if request.resolver_match.url_name == 'staff_management' %}active{% endif %}">
+                <i class="fas fa-user-shield"></i>
+                <span>Staff Management</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-section-title">AI Services</span>
+            <a href="/ai/chatbot/" class="sidebar-item {% if 'chatbot' in request.path %}active{% endif %}">
+                <i class="fas fa-robot"></i>
+                <span>AI Chatbot</span>
+            </a>
+            <a href="/ai/symptom-checker/" class="sidebar-item {% if 'symptom-checker' in request.path %}active{% endif %}">
+                <i class="fas fa-stethoscope"></i>
+                <span>Symptom Checker</span>
+            </a>
+            <a href="/ai/report-analyzer/" class="sidebar-item {% if 'report-analyzer' in request.path %}active{% endif %}">
+                <i class="fas fa-file-medical-alt"></i>
+                <span>Medical Reports</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-section-title">System</span>
+            <a href="{% url 'dashboard:system_health' %}" class="sidebar-item {% if request.resolver_match.url_name == 'system_health' %}active{% endif %}">
+                <i class="fas fa-heartbeat"></i>
+                <span>System Health</span>
+            </a>
+            <a href="{% url 'dashboard:activity_logs' %}" class="sidebar-item {% if request.resolver_match.url_name == 'activity_logs' %}active{% endif %}">
+                <i class="fas fa-history"></i>
+                <span>Activity Logs</span>
+            </a>
+            <a href="{% url 'dashboard:notifications' %}" class="sidebar-item {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+                {% if unread_notifications|length > 0 %}
+                <span class="badge badge-danger">{{ unread_notifications|length }}</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'dashboard:settings' %}" class="sidebar-item {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </div>

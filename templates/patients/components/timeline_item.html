@@ -1,0 +1,57 @@
+{% load static %}
+<div class="timeline-item">
+    <div class="timeline-dot"></div>
+    <div class="timeline-date">
+        <i class="fas fa-clock me-1"></i>{{ event.timestamp|date:"M d, Y H:i" }}
+    </div>
+    <div class="timeline-title">{{ event.title }}</div>
+    {% if event.description %}
+    <div class="timeline-description">{{ event.description }}</div>
+    {% endif %}
+    {% if event.performed_by_name %}
+    <div class="timeline-meta small text-muted mt-1">
+        <i class="fas fa-user me-1"></i>{{ event.performed_by_name }}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.timeline-item {
+    position: relative;
+    padding-left: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-left: 3px solid #667eea;
+}
+.timeline-item:last-child {
+    border-left: 3px solid transparent;
+    padding-bottom: 0;
+}
+.timeline-dot {
+    position: absolute;
+    left: -10px;
+    top: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+}
+.timeline-date {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 0.25rem;
+}
+.timeline-title {
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+}
+.timeline-description {
+    color: #4a5568;
+    font-size: 0.95rem;
+}
+.timeline-meta {
+    font-size: 0.85rem;
+}
+</style>

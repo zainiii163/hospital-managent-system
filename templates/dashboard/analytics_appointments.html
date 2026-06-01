@@ -1,0 +1,202 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Appointment Analytics - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Appointment Analytics</h1>
+    <p class="page-subtitle">Track and analyze appointment metrics</p>
+</div>
+
+<!-- Appointment Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-3">
+        <div class="stat-card primary">
+            <div class="stat-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Total</h6>
+                <h3 class="stat-value">{{ appointment_data.total }}</h3>
+                <p class="stat-subtext">All appointments</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card success">
+            <div class="stat-icon">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Completed</h6>
+                <h3 class="stat-value">{{ appointment_data.by_status.completed|default:0 }}</h3>
+                <p class="stat-subtext">{{ appointment_data.completion_rate }}% rate</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card warning">
+            <div class="stat-icon">
+                <i class="bi bi-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Scheduled</h6>
+                <h3 class="stat-value">{{ appointment_data.by_status.scheduled|default:0 }}</h3>
+                <p class="stat-subtext">Upcoming</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card danger">
+            <div class="stat-icon">
+                <i class="bi bi-x-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Cancelled</h6>
+                <h3 class="stat-value">{{ appointment_data.by_status.cancelled|default:0 }}</h3>
+                <p class="stat-subtext">Cancelled appointments</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Appointments Chart -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-8">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">Weekly Appointments</h5>
+                    <p class="chart-subtitle">Appointments by day of week</p>
+                </div>
+                <div class="chart-actions">
+                    <form method="get" class="d-flex gap-2">
+                        <input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from|default:'' }}">
+                        <input type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to|default:'' }}">
+                        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                    </form>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="weeklyAppointmentsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-4">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">By Appointment Type</h5>
+                    <p class="chart-subtitle">Distribution by type</p>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="appointmentTypeChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Appointment Status Chart -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">Appointment Status Trend</h5>
+                    <p class="chart-subtitle">Monthly status breakdown</p>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="statusTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/templates/dashboard/dashboard.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#94a3b8' : '#6c757d';
+    const gridColor = isDark ? '#334155' : '#e9ecef';
+    
+    // Weekly Appointments Chart
+    const weeklyCtx = document.getElementById('weeklyAppointmentsChart');
+    if (weeklyCtx) {
+        new Chart(weeklyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Completed',
+                    data: [45, 52, 48, 55, 60, 35, 20],
+                    backgroundColor: '#06d6a0',
+                    borderRadius: 8,
+                    barThickness: 20
+                }, {
+                    label: 'Scheduled',
+                    data: [15, 12, 18, 10, 8, 25, 30],
+                    backgroundColor: '#4361ee',
+                    borderRadius: 8,
+                    barThickness: 20
+                }, {
+                    label: 'Cancelled',
+                    data: [5, 8, 4, 6, 3, 5, 2],
+                    backgroundColor: '#ef476f',
+                    borderRadius: 8,
+                    barThickness: 20
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { color: textColor, usePointStyle: true, padding: 20 }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: textColor } },
+                    y: { grid: { color: gridColor }, ticks: { color: textColor } }
+                }
+            }
+        });
+    }
+    
+    // Appointment Type Chart
+    const typeCtx = document.getElementById('appointmentTypeChart');
+    if (typeCtx) {
+        new Chart(typeCtx, {
+            type: 'pie',
+            data: {
+                labels: ['General Checkup', 'Follow-up', 'Consultation', 'Lab Results', 'Emergency'],
+                datasets: [{
+                    data: [40, 25, 20, 10, 5],
+                    backgroundColor: ['#4361ee', '#06d6a0', '#ffd166', '#ef476f', '#118ab2'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: textColor, usePointStyle: true, padding: 15, font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

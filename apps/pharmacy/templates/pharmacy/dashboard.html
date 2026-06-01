@@ -1,0 +1,230 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Pharmacy Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pharmacy/css/pharmacy.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <h1 class="mb-0">
+                    <i class="fas fa-pills me-2"></i>Pharmacy Dashboard
+                </h1>
+                <p class="text-muted mb-0">Overview of pharmacy operations and inventory</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card stat-card">
+                <div class="stat-icon bg-primary">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value" id="total-medications">0</h3>
+                    <p class="stat-label">Total Medications</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card stat-card">
+                <div class="stat-icon bg-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value" id="low-stock-count">0</h3>
+                    <p class="stat-label">Low Stock Items</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card stat-card">
+                <div class="stat-icon bg-danger">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value" id="expired-count">0</h3>
+                    <p class="stat-label">Expired Items</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card stat-card">
+                <div class="stat-icon bg-success">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value" id="inventory-value">$0</h3>
+                    <p class="stat-label">Inventory Value</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card stat-card">
+                <div class="stat-icon bg-info">
+                    <i class="fas fa-file-prescription"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value" id="total-prescriptions">0</h3>
+                    <p class="stat-label">Total Prescriptions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card stat-card">
+                <div class="stat-icon bg-secondary">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value" id="pending-prescriptions">0</h3>
+                    <p class="stat-label">Pending Prescriptions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card stat-card">
+                <div class="stat-icon bg-success">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value" id="today-sales">$0</h3>
+                    <p class="stat-label">Today's Sales</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card stat-card">
+                <div class="stat-icon bg-danger">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value" id="active-alerts">0</h3>
+                    <p class="stat-label">Active Alerts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts Section -->
+    <div class="row mb-4" id="alerts-section">
+        <div class="col-12">
+            <div class="glass-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell me-2"></i>Active Alerts
+                    </h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="checkAlerts()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="alerts-container">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Tables Row -->
+    <div class="row g-4 mb-4">
+        <!-- Sales Chart -->
+        <div class="col-lg-8">
+            <div class="glass-card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-area me-2"></i>Sales Overview (Last 30 Days)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Selling Medications -->
+        <div class="col-lg-4">
+            <div class="glass-card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy me-2"></i>Top Selling Medications
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="top-selling-container">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Prescriptions Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-prescription me-2"></i>Recent Prescriptions
+                    </h5>
+                    <a href="{% url 'pharmacy:prescriptions' %}" class="btn btn-sm btn-primary">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Prescription ID</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Status</th>
+                                    <th>Total Amount</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-prescriptions-body">
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{% static 'pharmacy/js/pharmacy-utils.js' %}?v=5"></script>
+<script src="{% static 'pharmacy/js/pharmacy-dashboard.js' %}?v=4"></script>
+{% endblock %}

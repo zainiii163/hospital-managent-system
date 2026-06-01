@@ -1,0 +1,23 @@
+{% for section in role_menu %}
+<div class="nav-section">
+    <span class="nav-section-title">{{ section.section }}</span>
+    {% for item in section.items %}
+    <a href="{{ item.href }}"
+       class="sidebar-item {% if item.active_pattern and item.active_pattern in request.path %}active{% elif item.url_name and request.resolver_match.url_name == item.url_name|cut:'dashboard:' %}active{% endif %}">
+        <i class="{{ item.icon }}"></i>
+        <span>{{ item.label }}</span>
+        {% if item.badge == 'unread_notifications' and unread_notifications_count > 0 %}
+        <span class="badge badge-danger">{{ unread_notifications_count }}</span>
+        {% endif %}
+    </a>
+    {% endfor %}
+</div>
+{% empty %}
+<div class="nav-section">
+    <span class="nav-section-title">Menu</span>
+    <a href="{{ user_dashboard_url }}" class="sidebar-item">
+        <i class="fas fa-th-large"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+{% endfor %}

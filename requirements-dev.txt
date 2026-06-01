@@ -1,0 +1,22 @@
+-r requirements.txt
+
+# Development Tools
+django-debug-toolbar==4.2.0
+django-extensions==3.2.3
+ipython==8.20.0
+ipdb==0.13.13
+
+# Testing Tools
+pytest-xdist==3.5.0
+pytest-mock==3.12.0
+pytest-timeout==2.2.0
+coverage==7.4.0
+
+# Code Quality
+pre-commit==3.6.0
+bandit==1.7.6
+safety==3.0.1
+
+# Documentation
+sphinx==7.2.6
+sphinx-rtd-theme==2.0.0

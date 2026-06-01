@@ -1,0 +1,225 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Doctor Performance - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1 class="page-title">Doctor Performance</h1>
+        <p class="page-subtitle">Track and analyze doctor performance metrics</p>
+    </div>
+    <a href="{% url 'dashboard:staff_management' %}" class="btn btn-primary">
+        <i class="bi bi-person-plus-fill me-2"></i>Add Doctor
+    </a>
+</div>
+
+<!-- Doctor Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="stat-card primary">
+            <div class="stat-icon">
+                <i class="bi bi-person-badge"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Total Doctors</h6>
+                <h3 class="stat-value">{{ doctor_data.total_doctors }}</h3>
+                <p class="stat-subtext">Registered doctors</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card success">
+            <div class="stat-icon">
+                <i class="bi bi-person-check-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Active</h6>
+                <h3 class="stat-value">{{ doctor_data.active_doctors }}</h3>
+                <p class="stat-subtext">Currently active</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card info">
+            <div class="stat-icon">
+                <i class="bi bi-star"></i>
+            </div>
+            <div class="stat-content">
+                <h6 class="stat-label">Avg Rating</h6>
+                <h3 class="stat-value">{{ doctor_data.avg_rating }}</h3>
+                <p class="stat-subtext">Patient satisfaction</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Doctor Performance Chart -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">Doctor Performance Overview</h5>
+                    <p class="chart-subtitle">Patients seen vs completed appointments</p>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="doctorChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Doctor Details Table -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="table-widget">
+            <div class="widget-header">
+                <h5 class="widget-title">Doctor Details</h5>
+            </div>
+            <div class="widget-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Specialization</th>
+                                <th>Patients Seen</th>
+                                <th>Completed</th>
+                                <th>Completion Rate</th>
+                                <th>Rating</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doctor in doctor_data.doctors %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar d-flex align-items-center justify-content-center bg-light text-primary" style="width: 36px; height: 36px; border-radius: 50%; font-size: 1.25rem;">
+                                            <i class="bi bi-person"></i>
+                                        </div>
+                                        <div class="ms-2">
+                                            <div class="fw-bold">Dr. {{ doctor.user.get_full_name }}</div>
+                                            <small class="text-muted">ID: {{ doctor.doctor_id }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% for spec in doctor.specializations.all %}
+                                        {{ spec.name }}{% if not forloop.last %}, {% endif %}
+                                    {% empty %}
+                                        {{ doctor.department.name|default:"-" }}
+                                    {% endfor %}
+                                </td>
+                                <td>{{ doctor.appointment_count }}</td>
+                                <td>{{ doctor.completed_appointments }}</td>
+                                <td>
+                                    {% if doctor.appointment_count > 0 %}
+                                        {% widthratio doctor.completed_appointments doctor.appointment_count 100 as rate %}
+                                        {% if rate >= 90 %}
+                                            <span class="badge bg-success">{{ rate }}%</span>
+                                        {% elif rate >= 75 %}
+                                            <span class="badge bg-warning text-dark">{{ rate }}%</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ rate }}%</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge bg-secondary">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <i class="bi bi-star-fill text-warning"></i> {{ doctor.rating|floatformat:1 }}
+                                </td>
+                                <td>
+                                    {% if doctor.status == 'active' %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% elif doctor.status == 'on_leave' %}
+                                        <span class="badge bg-warning text-dark">On Leave</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    No doctors registered yet. <a href="{% url 'dashboard:staff_management' %}">Add a doctor</a>.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/templates/dashboard/dashboard.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#94a3b8' : '#6c757d';
+    const gridColor = isDark ? '#334155' : '#e9ecef';
+    
+    // Build chart data from real doctors
+    const labels = [
+        {% for doctor in doctor_data.doctors %}"Dr. {{ doctor.user.last_name }}"{% if not forloop.last %}, {% endif %}{% endfor %}
+    ];
+    const appointmentData = [
+        {% for doctor in doctor_data.doctors %}{{ doctor.appointment_count }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    ];
+    const completedData = [
+        {% for doctor in doctor_data.doctors %}{{ doctor.completed_appointments }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    ];
+
+    const doctorCtx = document.getElementById('doctorChart');
+    if (doctorCtx && labels.length > 0) {
+        new Chart(doctorCtx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Patients Seen',
+                    data: appointmentData,
+                    backgroundColor: '#4361ee',
+                    borderRadius: 8,
+                    barThickness: 30
+                }, {
+                    label: 'Completed',
+                    data: completedData,
+                    backgroundColor: '#06d6a0',
+                    borderRadius: 8,
+                    barThickness: 30
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { color: textColor, usePointStyle: true, padding: 20 }
+                    }
+                },
+                scales: {
+                    x: { grid: { color: gridColor }, ticks: { color: textColor } },
+                    y: { grid: { display: false }, ticks: { color: textColor } }
+                }
+            }
+        });
+    } else if (doctorCtx) {
+        doctorCtx.parentElement.innerHTML = '<div class="text-center text-muted py-5">No doctor data available for chart</div>';
+    }
+});
+</script>
+{% endblock %}

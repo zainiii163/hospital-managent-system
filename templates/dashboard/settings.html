@@ -1,0 +1,247 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Settings - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Dashboard Settings</h1>
+    <p class="page-subtitle">Customize your dashboard experience</p>
+</div>
+
+<div class="row g-4">
+    <!-- Appearance Settings -->
+    <div class="col-12 col-lg-6">
+        <div class="card" style="border-radius: 16px; border: 1px solid var(--border-color);">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="bi bi-palette me-2"></i>Appearance</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Theme</label>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="theme" value="light" id="themeLight" {% if layout.theme == 'light' %}checked{% endif %}>
+                                    <label class="form-check-label" for="themeLight">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-sun"></i>
+                                            <span>Light</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="theme" value="dark" id="themeDark" {% if layout.theme == 'dark' %}checked{% endif %}>
+                                    <label class="form-check-label" for="themeDark">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-moon"></i>
+                                            <span>Dark</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="sidebar_collapsed" id="sidebarCollapsed" {% if layout.sidebar_collapsed %}checked{% endif %}>
+                            <label class="form-check-label" for="sidebarCollapsed">
+                                <strong>Collapsed Sidebar</strong>
+                                <p class="text-muted mb-0">Start with sidebar collapsed</p>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Settings -->
+    <div class="col-12 col-lg-6">
+        <div class="card" style="border-radius: 16px; border: 1px solid var(--border-color);">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="bi bi-bell me-2"></i>Notifications</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="emailNotif" checked>
+                        <label class="form-check-label" for="emailNotif">
+                            <strong>Email Notifications</strong>
+                            <p class="text-muted mb-0">Receive notifications via email</p>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="pushNotif" checked>
+                        <label class="form-check-label" for="pushNotif">
+                            <strong>Push Notifications</strong>
+                            <p class="text-muted mb-0">Receive push notifications</p>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="smsNotif">
+                        <label class="form-check-label" for="smsNotif">
+                            <strong>SMS Notifications</strong>
+                            <p class="text-muted mb-0">Receive SMS alerts</p>
+                        </label>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h6 class="fw-bold mb-3">Notification Types</h6>
+                
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="notifAppointments" checked>
+                        <label class="form-check-label" for="notifAppointments">
+                            Appointment reminders
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="notifMessages" checked>
+                        <label class="form-check-label" for="notifMessages">
+                            New messages
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="notifReports">
+                        <label class="form-check-label" for="notifReports">
+                            Report generation
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="notifSystem" checked>
+                        <label class="form-check-label" for="notifSystem">
+                            System alerts
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Privacy & Security -->
+    <div class="col-12 col-lg-6">
+        <div class="card" style="border-radius: 16px; border: 1px solid var(--border-color);">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="bi bi-shield-lock me-2"></i>Privacy & Security</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2">Two-Factor Authentication</h6>
+                    {% if request.user.is_2fa_enabled %}
+                    <p class="text-muted mb-3"><span class="badge bg-success">Enabled</span> Your account is protected with 2FA.</p>
+                    <form method="post" action="{% url 'disable_2fa' %}">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <input type="text" class="form-control form-control-sm" name="code" placeholder="Enter 6-digit code to disable" maxlength="6" required>
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Disable 2FA</button>
+                    </form>
+                    {% else %}
+                    <p class="text-muted mb-3">Add an extra layer of security to your account</p>
+                    <a href="{% url 'setup_2fa' %}" class="btn btn-outline-primary">Enable 2FA</a>
+                    {% endif %}
+                </div>
+                
+                <hr>
+                
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2">Password</h6>
+                    <p class="text-muted mb-3">Last changed 30 days ago</p>
+                    <button class="btn btn-outline-secondary">Change Password</button>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-2">Active Sessions</h6>
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">Chrome on Windows</div>
+                                <small class="text-muted">Current session</small>
+                            </div>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">Firefox on macOS</div>
+                                <small class="text-muted">2 hours ago</small>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger">Revoke</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Data & Storage -->
+    <div class="col-12 col-lg-6">
+        <div class="card" style="border-radius: 16px; border: 1px solid var(--border-color);">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="bi bi-database me-2"></i>Data & Storage</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2">Data Export</h6>
+                    <p class="text-muted mb-3">Download your data in various formats</p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-outline-primary"><i class="bi bi-file-earmark-csv"></i> CSV</button>
+                        <button class="btn btn-outline-primary"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+                        <button class="btn btn-outline-primary"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2">Cache Management</h6>
+                    <p class="text-muted mb-3">Clear cached data to free up space</p>
+                    <button class="btn btn-outline-warning"><i class="bi bi-trash"></i> Clear Cache</button>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-2">Danger Zone</h6>
+                    <p class="text-muted mb-3">Irreversible actions</p>
+                    <button class="btn btn-outline-danger"><i class="bi bi-trash"></i> Delete Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/templates/dashboard/dashboard.js"></script>
+{% endblock %}

@@ -1,0 +1,363 @@
+{% extends "website/base.html" %}
+
+{% block title %}Queue Management - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+            .glass-card {
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filte1: b1ur(10px);
+                border: 1px solid rgba(255, 255,22552 0.2);
+                box-sh8ow8028p2 32px rgba(0, 0, 0, 0.1);
+        .queue-card {
+            border-left: 5px solid;
+                transition: all 0.3s ease;
+            }
+    }
+}
+
+
+    fc17
+   }    #fff96;
+}
+
+
+    17a28
+       }#f7ff;
+}
+
+
+    2a745
+            opacity:#78f9;
+}
+
+       .queue-card.emergency {
+                border-left-ccl57d #dc3545;
+            background: #ffebee;
+            }
+        dc355
+        .queue-numbe#ffi
+    }
+    dc355
+            border-r#ffub;
+ 
+
+           color: white0px
+            }12px
+        bold
+            .priority-normal {
+    }
+
+             color: white;
+            }e4 4px1px
+        0px
+            .wait-t12pxge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            padding:#28 74;
+            border-radius: 8px;
+                font#0c5;
+     }
+        
+        .action-btn c7d
+                transition: all 0.3s ease;
+            }e4
+    
+            .action-btn:hover {
+            transform: translateY(-2px);
+            }
+        8px 6px#2874;
+        .stats-card {8px
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+        }c75d;
+     
+        }
+
+       e    }
+        
+     pl}
+     8px6px
+        }8px
+        e 2s infinite;
+<s}
+
+                        </div>
+                    </div>
+  .}
+
+          </div>
+    
+    }
+
+   sl                   <div class="d-grid gap-2">
+                        <button class="btn btn-primary action-btn" onclick="callNextPatient()" id="call-next-btn" disabled>
+        c l l    m3
+                      >
+<!--l-        <2/px
+                              placeholder="Enter consultation notes..."></textarea>
+            </div>
+t   .  bn <kr
+ re dDoze taeEtById('date-filter').valueAsDate = new Date();
+}); wighc n
+ectE      octnnsole.err'error);
+   }
+
+               `${API_BASE}/queues/?doctor_id=${selectedDoctorId}&date=${date}`
+            );
+            const queues = await response.json();
+            displayQueue(queues);
+        updatePrediction();
+            updateStats(queues);
+            hideLoading();
+        } catch (error) {
+        console.error('Error loading queue:', error);
+        hideLoading();
+    }
+}
+
+function displayQueue(queues) {
+    const container = document.getElementById('queue-list');
+    " data-aos="fade-right data-aos-duration="1000"
+    if (queues.length === 0) {
+        container.innerHTML = `
+            <div class="texst="mb-0" -tylecefont-size: 1.75ren; font-weight: 800; tackground: linearegradient(135deg, #667eea r%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-muted py-5">
+                <i class="bi bi-infasxfasus/rs
+                <p class="mt-2">No patients in queue</p>
+            </div>
+        `;
+        return;fasfsyn-at
+    }
+    
+    container.innerHTML = queues.map(queue => {
+        const priorityClass = queue.priority;
+        const statusClass = queue.status;
+        const isEmergency = queue.priority === 'emergency';
+        
+        return `
+            <div class="queue-card ${statusClass} ${isEmergency ? 'emergency' : ''} rounded p-3 mb-3"
+                 onclick="selectQueue(${queue.id})" style="cursor: pointer;">
+                <div class="d-flex align-items-center">
+                    <div class="queue-number me-4">${queue.queue_number}</div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${queue.patient_name}</h6>
+                                <p class="mb-0 text-muted small">Dr. ${queue.doctor_name}</p>
+                            </div>
+                            <div>
+                                <span class="priority-badge priority-${priorityClass}">${queue.priority}</span>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <small class="text-muted">
+                                <i class="bi bi-clock me-1"></i>
+                                ${queue.estimated_wait_time ? `Est. wait: ${queue.estimated_wait_time} min` : 'Wait time being calculated...'}
+                            </small>
+                            <span class="badge bg-${getStatusBadgeColor(queue.status)}">${formatStatus(queue.status)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+fu;
+
+// Queue Management
+let selectedQueueId = null;
+let selectedDoctorId = nullnction getStatusBadgeColor(status) {
+    const colors = {
+        'waiting': 'warning',
+        'called': 'info',
+        'in_consultation': 'success',
+        'completed': 'secondary',
+        'cancelled': 'danger'
+    };
+    return colors[status] || 'secondary';
+}
+
+function formatStatus(status) {
+    return status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+}
+
+function selectQueue(queueId) {
+    selectedQueueId = queueId;
+    
+    document.querySelectorAll('.queue-card').forEach(card => {
+        card.style.transform = 'scale(1)';
+        card.style.boxShadow = 'none';
+    });
+    
+    const selectedCard = document.querySelector(`.queue-card[onclick="selectQueue(${queueId})"]`);
+    selectedCard.style.transform = 'scale(1.02)';
+    selectedCard.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+    
+    // Update action buttons
+    document.getElementById('call-next-btn').disabled = false;
+    document.getElementById('start-consultation-btn').disabled = false;
+    document.getElementById('complete-consultation-btn').disabled = false;
+    
+    // Show selected patient info
+    const queue = getQueueById(queueId);
+    if (queue) {
+        document.getElementById('selected-patient-panel').style.display = 'block';
+        document.getElementById('selected-patient-info').innerHTML = `
+            <p class="mb-1"><strong>Patient:</strong> ${queue.patient_name}</p>
+            <p class="mb-1"><strong>Queue #:</strong> ${queue.queue_number}</p>
+            <p class="mb-1"><strong>Priority:</strong> <span class="priority-badge priority-${queue.priority}">${queue.priority}</span></p>
+            <p class="mb-1"><strong>Status:</strong> ${formatStatus(queue.status)}</p>
+            <p class="mb-0"><strong>Wait Time:</strong> ${queue.actual_wait_time || queue.estimated_wait_time || 'N/A'} min</p>
+        `;
+    }
+}
+
+function getQueueById(queueId) {
+    // This would need to be implemented to get queue data from the displayed list
+    // For now, we'll make an API call
+    return fetch(`${API_BASE}/queues/${queueId}/`)
+        .then(response => response.json())
+        .catch(error => console.error('Error fetching queue:', error));
+}
+
+async function updatePrediction() {
+    if (!selectedDoctorId) return;
+    
+    try {
+        const response = await fetch(`${API_BASE}/queues/predict_wait_time/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                doctor_id: selectedDoctorId,
+                priority: 'normal'
+            })
+        });
+        const prediction = await response.json();
+        
+        document.getElementById('prediction-panel').innerHTML = `
+            <div class="wait-time-badge text-center mb-3">
+                <i class="bi bi-clock-history me-2"></i>
+                ${prediction.predicted_wait_minutes} min
+            </div>
+            <p class="mb-1"><strong>Patients ahead:</strong> ${prediction.patients_ahead}</p>
+            <p class="mb-1"><strong>Avg consultation:</strong> ${prediction.average_consultation_time} min</p>
+            <p class="mb-0 text-muted small">Based on recent consultation history</p>
+        `;
+    } catch (error) {
+        console.error('Error getting prediction:', error);
+    }
+}
+
+function updateStats(queues) {
+    const total = queues.length;
+    const waiting = queues.filter(q => q.status === 'waiting').length;
+    const inConsultation = queues.filter(q => q.status === 'in_consultation').length;
+    const completed = queues.filter(q => q.status === 'completed').length;
+    
+    document.getElementById('total-patients').textContent = total;
+    document.getElementById('waiting-patients').textContent = waiting;
+    document.getElementById('in-consultation').textContent = inConsultation;
+    document.getElementById('completed-today').textContent = completed;
+}
+
+async function callNextPatient() {
+    if (!selectedQueueId) return;
+    
+    try {
+        showLoading('Calling next patient...');
+        const response = await fetch(`${API_BASE}/queues/${selectedQueueId}/call_patient/`, {
+            method: 'POST'
+        });
+        const result = await response.json();
+        
+        hideLoading();
+        if (response.ok) {
+            alert(result.message);
+            loadQueue();
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        console.error('Error calling patient:', error);
+        hideLoading();
+    }
+}
+
+async function startConsultation() {
+    if (!selectedQueueId) return;
+    
+    try {
+        showLoading('Starting consultation...');
+        const response = await fetch(`${API_BASE}/queues/${selectedQueueId}/start_consultation/`, {
+            method: 'POST'
+        });
+        const result = await response.json();
+        
+        hideLoading();
+        if (response.ok) {
+            alert(result.message);
+            loadQueue();
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        console.error('Error starting consultation:', error);
+        hideLoading();
+    }
+}
+
+async function completeConsultation() {
+    if (!selectedQueueId) return;
+    
+    // Show notes modal
+    new bootstrap.Modal(document.getElementById('notesModal')).show();
+}
+
+async function saveNotes() {
+    const notes = document.getElementById('consultation-notes').value;
+    
+    try {
+        showLoading('Completing consultation...');
+        const response = await fetch(`${API_BASE}/queues/${selectedQueueId}/complete_consultation/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ notes })
+        });
+        const result = await response.json();
+        
+        hideLoading();
+        bootstrap.Modal.getInstance(document.getElementById('notesModal')).hide();
+        
+        if (response.ok) {
+            alert(result.message);
+            loadQueue();
+            document.getElementById('consultation-notes').value = '';
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        console.error('Error completing consultation:', error);
+        hideLoading();
+    }
+}
+
+function refreshQueue() {
+    loadQueue();
+}
+
+function showLoading(message) {
+    // Simple loading indicator
+    const btn = document.querySelector('.btn-primary');
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>${message}`;
+}
+
+function hideLoading() {
+    const btn = document.querySelector('.btn-primary');
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-arrow-clockwise me-2"></i>Refresh`;
+}
+</script>
+{% endblock %}

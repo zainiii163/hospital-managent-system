@@ -1,0 +1,722 @@
+{% extends 'website/base.html' %}
+
+{% block title %}
+Book Appointment - MedCare Hospital
+{% endblock %}
+
+{% block meta_description %}
+Schedule an appointment with our expert doctors. Choose your preferred doctor, date, and time for your visit.
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="min-height: 60vh;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-12 text-center">
+                <div class="hero-content">
+                    <h1 class="hero-title">Book an Appointment</h1>
+                    <p class="hero-subtitle">Schedule your visit with our expert healthcare professionals</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Appointment Form -->
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                {% if not user.is_authenticated %}
+                <div class="alert alert-info mb-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Please <a href="{% url 'login' %}?next={% url 'website:appointment' %}" class="alert-link">sign in</a>
+                    with a patient account to book an appointment, or
+                    <a href="{% url 'register' %}" class="alert-link">register</a> if you are new.
+                </div>
+                {% elif not can_book %}
+                <div class="alert alert-warning mb-4">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Your account cannot book appointments from this page. Please use the staff dashboard or contact reception.
+                </div>
+                {% endif %}
+                <div class="glass-card p-5">
+                    <h3 class="mb-4 text-center">Appointment Details</h3>
+                    <form id="appointmentForm" data-validate
+                        data-can-book="{{ can_book|yesno:'true,false' }}"
+                        data-is-authenticated="{{ user.is_authenticated|yesno:'true,false' }}"
+                        data-patient-id="{% if patient %}{{ patient.id }}{% endif %}"
+                        data-login-url="{% url 'login' %}?next={% url 'website:appointment' %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <!-- Personal Information -->
+                            <div class="col-12 mb-4">
+                                <h5 class="mb-3"><i class="fas fa-user text-primary me-2"></i>Personal Information</h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="firstName" class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="firstName" required
+                                    value="{{ user.first_name|default:'' }}"
+                                    {% if patient %}readonly{% endif %}>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="lastName" class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" id="lastName" required
+                                    value="{{ user.last_name|default:'' }}"
+                                    {% if patient %}readonly{% endif %}>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email Address *</label>
+                                <input type="email" class="form-control" id="email" required
+                                    value="{{ user.email|default:'' }}"
+                                    {% if patient %}readonly{% endif %}>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="phone" required
+                                    value="{{ user.phone_number|default:'' }}"
+                                    {% if patient %}readonly{% endif %}>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="dob" class="form-label">Date of Birth *</label>
+                                <input type="date" class="form-control" id="dob" required
+                                    value="{% if patient %}{{ patient.date_of_birth|date:'Y-m-d' }}{% elif user.date_of_birth %}{{ user.date_of_birth|date:'Y-m-d' }}{% endif %}"
+                                    {% if patient %}readonly{% endif %}>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="gender" class="form-label">Gender *</label>
+                                <select class="form-control" id="gender" required {% if patient %}disabled{% endif %}>
+                                    <option value="">Select Gender</option>
+                                    <option value="male" {% if patient and patient.gender == 'male' %}selected{% endif %}>Male</option>
+                                    <option value="female" {% if patient and patient.gender == 'female' %}selected{% endif %}>Female</option>
+                                    <option value="other" {% if patient and patient.gender == 'other' %}selected{% endif %}>Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="row">
+                            <!-- Appointment Details -->
+                            <div class="col-12 mb-4">
+                                <h5 class="mb-3"><i class="fas fa-calendar-check text-primary me-2"></i>Appointment Details</h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="department" class="form-label">Department *</label>
+                                <select class="form-control" id="department" required>
+                                    <option value="">Select Department</option>
+                                    {% for dept in departments %}
+                                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="doctor" class="form-label">Preferred Doctor *</label>
+                                <select class="form-control" id="doctor" required disabled>
+                                    <option value="">Select a department first</option>
+                                </select>
+                                <small class="text-muted" id="doctor-loading" style="display: none;">Loading available doctors...</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="appointmentDate" class="form-label">Preferred Date *</label>
+                                <input type="date" class="form-control" id="appointmentDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="appointmentTime" class="form-label">Preferred Time *</label>
+                                <select class="form-control" id="appointmentTime" required>
+                                    <option value="">Select Time Slot</option>
+                                    <option value="09:00">09:00 AM</option>
+                                    <option value="09:30">09:30 AM</option>
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="10:30">10:30 AM</option>
+                                    <option value="11:00">11:00 AM</option>
+                                    <option value="11:30">11:30 AM</option>
+                                    <option value="14:00">02:00 PM</option>
+                                    <option value="14:30">02:30 PM</option>
+                                    <option value="15:00">03:00 PM</option>
+                                    <option value="15:30">03:30 PM</option>
+                                    <option value="16:00">04:00 PM</option>
+                                    <option value="16:30">04:30 PM</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="appointmentType" class="form-label">Appointment Type *</label>
+                                <select class="form-control" id="appointmentType" required>
+                                    <option value="">Select Type</option>
+                                    {% for value, label in appointment_types %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="insurance" class="form-label">Insurance Provider</label>
+                                <select class="form-control" id="insurance">
+                                    <option value="">No Insurance</option>
+                                    <option value="medicare">Medicare</option>
+                                    <option value="medicaid">Medicaid</option>
+                                    <option value="blue-cross">Blue Cross Blue Shield</option>
+                                    <option value="aetna">Aetna</option>
+                                    <option value="cigna">Cigna</option>
+                                    <option value="united">United Healthcare</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="row">
+                            <!-- Medical Information -->
+                            <div class="col-12 mb-4">
+                                <h5 class="mb-3"><i class="fas fa-notes-medical text-primary me-2"></i>Medical Information</h5>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="symptoms" class="form-label">Reason for Visit / Symptoms *</label>
+                                <textarea class="form-control" id="symptoms" rows="4" required placeholder="Please describe your symptoms or reason for visit..."></textarea>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="medicalHistory" class="form-label">Medical History (if any)</label>
+                                <textarea class="form-control" id="medicalHistory" rows="3" placeholder="Any previous medical conditions, surgeries, or allergies..."></textarea>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="currentMedications" class="form-label">Current Medications</label>
+                                <textarea class="form-control" id="currentMedications" rows="2" placeholder="List any medications you are currently taking..."></textarea>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="row">
+                            <!-- Additional Information -->
+                            <div class="col-12 mb-4">
+                                <h5 class="mb-3"><i class="fas fa-info-circle text-primary me-2"></i>Additional Information</h5>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">How did you hear about us?</label>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="referral" id="referral-google" value="google">
+                                            <label class="form-check-label" for="referral-google">Google Search</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="referral" id="referral-friend" value="friend">
+                                            <label class="form-check-label" for="referral-friend">Friend/Family</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="referral" id="referral-doctor" value="doctor">
+                                            <label class="form-check-label" for="referral-doctor">Doctor Referral</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="referral" id="referral-social" value="social">
+                                            <label class="form-check-label" for="referral-social">Social Media</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="referral" id="referral-ad" value="ad">
+                                            <label class="form-check-label" for="referral-ad">Advertisement</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="referral" id="referral-other" value="other">
+                                            <label class="form-check-label" for="referral-other">Other</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the <a href="#" class="text-primary">Terms of Service</a> and <a href="#" class="text-primary">Privacy Policy</a> *
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="sms">
+                                    <label class="form-check-label" for="sms">
+                                        I consent to receive SMS reminders about my appointment
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5" id="submitAppointmentBtn"
+                                {% if not can_book %}disabled{% endif %}>
+                                <i class="fas fa-calendar-check me-2"></i>Submit Appointment Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Important Information -->
+<section class="section bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <h5 class="mb-3"><i class="fas fa-info-circle text-primary me-2"></i>What to Bring</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Valid ID (Driver's License, Passport)</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Insurance Card (if applicable)</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>List of current medications</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Medical records (if available)</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Payment method</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <h5 class="mb-3"><i class="fas fa-clock text-primary me-2"></i>Arrival Time</h5>
+                    <p class="text-secondary">Please arrive 15 minutes before your scheduled appointment time to complete any necessary paperwork.</p>
+                    <p class="text-secondary">For new patients, we recommend arriving 30 minutes early.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <h5 class="mb-3"><i class="fas fa-phone-alt text-primary me-2"></i>Need Help?</h5>
+                    <p class="text-secondary">If you need assistance with booking or have questions, please call our appointment desk:</p>
+                    <p class="text-primary fw-bold"><i class="fas fa-phone me-2"></i>+1 (234) 567-891</p>
+                    <p class="text-secondary small">Available Mon-Fri: 8AM-6PM</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Booked Appointments Section -->
+<section class="section bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="glass-card p-5">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="mb-0"><i class="fas fa-calendar-alt text-primary me-2"></i>Your Appointments</h4>
+                        <button class="btn btn-outline-primary btn-sm" onclick="loadAppointments()">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh
+                        </button>
+                    </div>
+                    <div id="appointments-container">
+                        {% if user.is_authenticated %}
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-3 text-muted">Loading your appointments...</p>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-user-lock fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Sign in to view your appointments.</p>
+                            <a href="{% url 'login' %}?next={% url 'website:appointment' %}" class="btn btn-primary btn-sm">Sign In</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Cancellation Policy -->
+<section class="section">
+    <div class="container">
+        <div class="glass-card p-5">
+            <h4 class="mb-3"><i class="fas fa-exclamation-triangle text-warning me-2"></i>Cancellation Policy</h4>
+            <p class="text-secondary">Please provide at least 24 hours notice for appointment cancellations or rescheduling. Late cancellations or no-shows may incur a fee. To cancel or reschedule, please call us at <strong>+1 (234) 567-891</strong>.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const form = document.getElementById('appointmentForm');
+    const APPOINTMENT_CONFIG = {
+        canBook: form.dataset.canBook === 'true',
+        isAuthenticated: form.dataset.isAuthenticated === 'true',
+        patientId: form.dataset.patientId || null,
+        loginUrl: form.dataset.loginUrl
+    };
+
+    let doctors = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        loadDoctors();
+        setupFormSubmit();
+        setupDepartmentFilter();
+        if (APPOINTMENT_CONFIG.isAuthenticated) {
+            loadAppointments();
+        }
+
+        const dateInput = document.getElementById('appointmentDate');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+    });
+
+    function setupDepartmentFilter() {
+        document.getElementById('department').addEventListener('change', function() {
+            populateDoctorSelect(this.value);
+        });
+    }
+
+    function populateDoctorSelect(departmentId) {
+        const doctorSelect = document.getElementById('doctor');
+        doctorSelect.innerHTML = '<option value="">Select Doctor</option>';
+
+        if (!departmentId) {
+            doctorSelect.disabled = true;
+            doctorSelect.innerHTML = '<option value="">Select a department first</option>';
+            return;
+        }
+
+        const filtered = doctors.filter(d => String(d.department) === String(departmentId));
+        if (filtered.length === 0) {
+            doctorSelect.disabled = true;
+            doctorSelect.innerHTML = '<option value="">No doctors available in this department</option>';
+            return;
+        }
+
+        doctorSelect.disabled = false;
+        filtered.forEach(doctor => {
+            const option = document.createElement('option');
+            option.value = doctor.id;
+            const fullName = doctor.user_details ?
+                `Dr. ${doctor.user_details.first_name} ${doctor.user_details.last_name}` :
+                doctor.doctor_id;
+            option.textContent = fullName;
+            doctorSelect.appendChild(option);
+        });
+    }
+
+    async function loadDoctors() {
+        const loadingText = document.getElementById('doctor-loading');
+
+        try {
+            loadingText.style.display = 'block';
+            const response = await fetch('/api/doctors/public/', { credentials: 'same-origin' });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(parseApiErrors(data));
+            }
+
+            doctors = Array.isArray(data) ? data : (data.results || []);
+            loadingText.style.display = 'none';
+
+            const departmentId = document.getElementById('department').value;
+            if (departmentId) {
+                populateDoctorSelect(departmentId);
+            }
+        } catch (error) {
+            console.error('Error loading doctors:', error);
+            const doctorSelect = document.getElementById('doctor');
+            doctorSelect.disabled = true;
+            doctorSelect.innerHTML = '<option value="">Error loading doctors</option>';
+            loadingText.style.display = 'none';
+        }
+    }
+
+    function setupFormSubmit() {
+        const form = document.getElementById('appointmentForm');
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!APPOINTMENT_CONFIG.canBook) {
+                if (!APPOINTMENT_CONFIG.isAuthenticated) {
+                    window.location.href = APPOINTMENT_CONFIG.loginUrl;
+                } else {
+                    showErrorMessage({ error: 'Your account cannot book appointments from this page.' });
+                }
+                return;
+            }
+
+            const doctorId = document.getElementById('doctor').value;
+            if (!doctorId) {
+                showErrorMessage({ error: 'Please select a doctor.' });
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitAppointmentBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+
+            try {
+                const formData = {
+                    doctor: doctorId,
+                    appointment_date: `${document.getElementById('appointmentDate').value}T${document.getElementById('appointmentTime').value}:00`,
+                    appointment_type: document.getElementById('appointmentType').value,
+                    reason: document.getElementById('symptoms').value,
+                    symptoms: document.getElementById('symptoms').value,
+                    notes: [
+                        `Medical History: ${document.getElementById('medicalHistory').value}`,
+                        `Current Medications: ${document.getElementById('currentMedications').value}`,
+                        `Insurance: ${document.getElementById('insurance').value}`,
+                    ].join('\n'),
+                };
+
+                if (APPOINTMENT_CONFIG.patientId) {
+                    formData.patient = APPOINTMENT_CONFIG.patientId;
+                }
+
+                const response = await fetch('/api/appointments/appointments/', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                    },
+                    body: JSON.stringify(formData),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showSuccessMessage(data);
+                    form.reset();
+                    document.getElementById('doctor').disabled = true;
+                    document.getElementById('doctor').innerHTML = '<option value="">Select a department first</option>';
+                    loadAppointments();
+                } else {
+                    showErrorMessage(data);
+                }
+            } catch (error) {
+                console.error('Error submitting appointment:', error);
+                showErrorMessage({ error: 'Failed to submit appointment. Please try again.' });
+            } finally {
+                submitBtn.disabled = !APPOINTMENT_CONFIG.canBook;
+                submitBtn.innerHTML = '<i class="fas fa-calendar-check me-2"></i>Submit Appointment Request';
+            }
+        });
+    }
+
+    function parseApiErrors(data) {
+        if (!data || typeof data !== 'object') {
+            return 'An error occurred';
+        }
+        if (data.error) return data.error;
+        if (data.detail) return data.detail;
+        const parts = [];
+        for (const [key, value] of Object.entries(data)) {
+            parts.push(`${key}: ${Array.isArray(value) ? value.join(', ') : value}`);
+        }
+        return parts.join(' ') || 'An error occurred';
+    }
+
+    function getCsrfToken() {
+        const csrfInput = document.querySelector('#appointmentForm [name=csrfmiddlewaretoken]');
+        if (csrfInput && csrfInput.value) {
+            return csrfInput.value;
+        }
+        const cookieValue = document.cookie
+            .split('; ')
+            .find(row => row.startsWith('csrftoken='))
+            ?.split('=')[1];
+        return cookieValue ? decodeURIComponent(cookieValue) : '';
+    }
+
+    function showSuccessMessage(data) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-success alert-dismissible fade show';
+        alertDiv.innerHTML = `
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>Success!</strong> Your appointment has been booked successfully.
+            <br><small>Appointment ID: ${data.appointment_id}</small>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        const form = document.getElementById('appointmentForm');
+        form.parentNode.insertBefore(alertDiv, form);
+
+        setTimeout(() => alertDiv.remove(), 5000);
+    }
+
+    function showErrorMessage(data) {
+        const errorMessage = parseApiErrors(data);
+
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+        alertDiv.innerHTML = `
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <strong>Error!</strong> ${errorMessage}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        const form = document.getElementById('appointmentForm');
+        form.parentNode.insertBefore(alertDiv, form);
+
+        setTimeout(() => alertDiv.remove(), 8000);
+    }
+
+    function showAppointmentsLoginPrompt() {
+        const container = document.getElementById('appointments-container');
+        if (!container) return;
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-user-lock fa-3x text-muted mb-3"></i>
+                <p class="text-muted">Sign in to view your appointments.</p>
+                <a href="${APPOINTMENT_CONFIG.loginUrl}" class="btn btn-primary btn-sm">Sign In</a>
+            </div>
+        `;
+    }
+
+    async function loadAppointments() {
+        const container = document.getElementById('appointments-container');
+
+        try {
+            const response = await fetch('/api/appointments/appointments/', {
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' },
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                const authError = response.status === 401 ||
+                    (response.status === 403 && data?.error?.type === 'NotAuthenticated');
+                if (authError) {
+                    showAppointmentsLoginPrompt();
+                    return;
+                }
+                if (response.status === 403) {
+                    container.innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="fas fa-ban fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Your account role cannot view appointments here.</p>
+                            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">Switch account</a>
+                        </div>
+                    `;
+                    return;
+                }
+                throw new Error(parseApiErrors(data));
+            }
+
+            const appointments = Array.isArray(data) ? data : (data.results || []);
+
+            if (!Array.isArray(appointments)) {
+                throw new Error('Unexpected response format');
+            }
+
+            if (appointments.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No appointments found. Book your first appointment above!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appointments.map(apt => {
+                const date = new Date(apt.appointment_date);
+                const formattedDate = date.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                });
+                const formattedTime = date.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                });
+
+                const statusColors = {
+                    scheduled: 'primary',
+                    confirmed: 'success',
+                    in_progress: 'warning',
+                    completed: 'secondary',
+                    cancelled: 'danger',
+                    no_show: 'dark',
+                };
+
+                const statusColor = statusColors[apt.status] || 'primary';
+                const typeLabel = (apt.appointment_type || '').replace(/_/g, ' ');
+
+                return `
+                    <div class="card mb-3 border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="badge bg-${statusColor} me-2">${apt.status.charAt(0).toUpperCase() + apt.status.slice(1)}</span>
+                                        <small class="text-muted">ID: ${apt.appointment_id}</small>
+                                    </div>
+                                    <h5 class="card-title mb-2">${apt.doctor_name || 'Doctor'}</h5>
+                                    <p class="card-text mb-1">
+                                        <i class="fas fa-calendar me-2 text-primary"></i>${formattedDate}
+                                        <i class="fas fa-clock ms-3 me-2 text-primary"></i>${formattedTime}
+                                    </p>
+                                    <p class="card-text mb-0">
+                                        <i class="fas fa-stethoscope me-2 text-primary"></i>${typeLabel}
+                                    </p>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <button class="btn btn-outline-primary btn-sm mb-2" onclick="viewAppointmentDetails('${apt.appointment_id}')">
+                                        <i class="fas fa-eye me-1"></i>View Details
+                                    </button>
+                                    ${apt.status === 'scheduled' || apt.status === 'confirmed' ? `
+                                        <button class="btn btn-outline-danger btn-sm" onclick="cancelAppointment('${apt.appointment_id}')">
+                                            <i class="fas fa-times me-1"></i>Cancel
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+        } catch (error) {
+            console.error('Error loading appointments:', error);
+            container.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <p class="text-muted">Error loading appointments. Please try again.</p>
+                </div>
+            `;
+        }
+    }
+
+    function viewAppointmentDetails(appointmentId) {
+        alert(`Viewing details for appointment: ${appointmentId}`);
+    }
+
+    async function cancelAppointment(appointmentId) {
+        if (!confirm('Are you sure you want to cancel this appointment?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/appointments/appointments/${appointmentId}/cancel/`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+                body: JSON.stringify({ reason: 'Cancelled by patient' }),
+            });
+
+            if (response.ok) {
+                showSuccessMessage({ appointment_id: appointmentId });
+                loadAppointments();
+            } else {
+                const data = await response.json();
+                showErrorMessage(data);
+            }
+        } catch (error) {
+            console.error('Error cancelling appointment:', error);
+            showErrorMessage({ error: 'Failed to cancel appointment. Please try again.' });
+        }
+    }
+</script>
+{% endblock %}

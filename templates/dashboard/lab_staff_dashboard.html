@@ -1,0 +1,56 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Lab Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="h3 mb-4">{{ page_title }}</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body text-center">
+                <h2 class="text-warning">{{ pending_requests }}</h2><p class="mb-0">Pending Requests</p>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body text-center">
+                <h2 class="text-info">{{ in_progress_count }}</h2><p class="mb-0">In Progress</p>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body text-center">
+                <h2 class="text-primary">{{ total_tests }}</h2><p class="mb-0">Available Tests</p>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body text-center">
+                <a href="/api/laboratory/requests/" class="btn btn-sm btn-outline-primary">API: Lab Requests</a>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">Recent Lab Requests</div>
+        <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Request ID</th><th>Patient</th><th>Doctor</th><th>Priority</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for req in recent_requests %}
+                    <tr>
+                        <td>{{ req.request_id }}</td>
+                        <td>{{ req.patient.user.get_full_name }}</td>
+                        <td>Dr. {{ req.doctor.user.last_name }}</td>
+                        <td><span class="badge bg-secondary">{{ req.get_priority_display }}</span></td>
+                        <td><span class="badge bg-info">{{ req.get_status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">No lab requests yet. Run: python manage.py seed_hospital_data</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2 class="mb-4"><i class="fas fa-file-medical me-2"></i>{{ page_title }} <small class="text-muted">(read-only)</small></h2>
+
+    {% if timeline %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Activity Timeline</div>
+        <div class="card-body">
+            {% for event in timeline %}
+            <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+                <div class="text-muted small" style="min-width:120px">{{ event.timestamp|date:"M d, Y" }}</div>
+                <div>
+                    <strong>{{ event.title }}</strong>
+                    <p class="mb-0 text-muted small">{{ event.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">Medical Records</div>
+                <div class="card-body">
+                    {% for record in medical_records %}
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ record.diagnosis|default:"Visit" }}</strong>
+                            <span class="text-muted small">{{ record.visit_date|date:"M d, Y" }}</span>
+                        </div>
+                        <p class="mb-0 small text-muted">{{ record.chief_complaint|truncatewords:20 }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No medical records on file.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">Uploaded Reports</div>
+                <div class="card-body">
+                    {% for report in medical_reports %}
+                    <div class="mb-3 pb-3 border-bottom">
+                        <strong>{{ report.title }}</strong>
+                        <p class="mb-0 small text-muted">{{ report.report_date|date:"M d, Y" }} — {{ report.get_report_type_display|default:report.report_type }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No reports uploaded.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

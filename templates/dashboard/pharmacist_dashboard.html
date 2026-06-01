@@ -1,0 +1,45 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Pharmacist Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="h3 mb-4">{{ page_title }}</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-warning">
+                <div class="card-body text-center">
+                    <h2 class="text-warning">{{ pending_prescriptions }}</h2>
+                    <p class="mb-0">Pending Prescriptions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-danger">
+                <div class="card-body text-center">
+                    <h2 class="text-danger">{{ low_stock_count }}</h2>
+                    <p class="mb-0">Low Stock Items</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-primary">
+                <div class="card-body text-center">
+                    <h2 class="text-primary">{{ total_medications }}</h2>
+                    <p class="mb-0">Active Medications</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">Quick Links</div>
+        <div class="card-body">
+            <a href="{% url 'pharmacy_portal:prescriptions' %}" class="btn btn-primary me-2">Manage Prescriptions</a>
+            <a href="{% url 'pharmacy_portal:inventory' %}" class="btn btn-outline-primary me-2">Inventory</a>
+            <a href="{% url 'pharmacy_portal:analytics' %}" class="btn btn-outline-secondary">Analytics</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

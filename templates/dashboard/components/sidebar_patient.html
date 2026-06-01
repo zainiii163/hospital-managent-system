@@ -1,0 +1,35 @@
+        <div class="nav-section">
+            <span class="nav-section-title">Patient Portal</span>
+            <a href="/patient/dashboard/" class="sidebar-item {% if '/patient/dashboard' in request.path %}active{% endif %}">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/patient/appointments/" class="sidebar-item {% if '/patient/appointments' in request.path %}active{% endif %}">
+                <i class="fas fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="/patient/reports/" class="sidebar-item {% if '/patient/reports' in request.path %}active{% endif %}">
+                <i class="fas fa-file-medical"></i>
+                <span>Medical Reports</span>
+            </a>
+            <a href="/patient/billing/" class="sidebar-item {% if '/patient/billing' in request.path %}active{% endif %}">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Billing</span>
+            </a>
+            <a href="/patient/profile/" class="sidebar-item {% if '/patient/profile' in request.path %}active{% endif %}">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-section-title">Help</span>
+            <a href="/ai/chatbot/" class="sidebar-item {% if 'chatbot' in request.path %}active{% endif %}">
+                <i class="fas fa-robot"></i>
+                <span>AI Assistant</span>
+            </a>
+            <a href="{% url 'website:appointment' %}" class="sidebar-item">
+                <i class="fas fa-calendar-plus"></i>
+                <span>Book Appointment</span>
+            </a>
+        </div>

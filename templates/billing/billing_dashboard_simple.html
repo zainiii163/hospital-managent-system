@@ -1,0 +1,189 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Dashboard - Hospital Management System</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'billing/css/billing.css' %}">
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="page-header mb-4">
+            <h1 class="page-title">Billing Dashboard</h1>
+            <p class="page-subtitle">Manage invoices, payments, expenses, and revenue</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-primary">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h6 class="stat-label">Total Revenue</h6>
+                        <h3 class="stat-value" id="totalRevenue">$0.00</h3>
+                        <p class="stat-change text-success">
+                            <i class="bi bi-arrow-up"></i> <span id="revenueChange">0%</span> this month
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-warning">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h6 class="stat-label">Outstanding</h6>
+                        <h3 class="stat-value" id="outstandingAmount">$0.00</h3>
+                        <p class="stat-change text-warning">
+                            <i class="bi bi-exclamation-circle"></i> <span id="outstandingCount">0</span> invoices
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-danger">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h6 class="stat-label">Total Expenses</h6>
+                        <h3 class="stat-value" id="totalExpenses">$0.00</h3>
+                        <p class="stat-change text-danger">
+                            <i class="bi bi-arrow-down"></i> <span id="expenseChange">0%</span> this month
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-success">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h6 class="stat-label">Net Profit</h6>
+                        <h3 class="stat-value" id="netProfit">$0.00</h3>
+                        <p class="stat-change text-success">
+                            <i class="bi bi-pie-chart"></i> <span id="profitMargin">0%</span> margin
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="card" style="border-radius: 16px; border: 1px solid #dee2e6;">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Revenue vs Expenses</h5>
+                        <div class="card-actions">
+                            <select class="form-select form-select-sm" id="chartPeriod">
+                                <option value="30">Last 30 Days</option>
+                                <option value="90">Last 90 Days</option>
+                                <option value="365">Last Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="revenueExpenseChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card" style="border-radius: 16px; border: 1px solid #dee2e6;">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Payment Methods</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="paymentMethodsChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tables Row -->
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card" style="border-radius: 16px; border: 1px solid #dee2e6;">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Recent Invoices</h5>
+                        <a href="/billing/invoices/" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice #</th>
+                                        <th>Patient</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentInvoices">
+                                    <tr>
+                                        <td colspan="4" class="text-center">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card" style="border-radius: 16px; border: 1px solid #dee2e6;">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Recent Payments</h5>
+                        <a href="/billing/payments/" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Payment #</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentPayments">
+                                    <tr>
+                                        <td colspan="4" class="text-center">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{% static 'billing/js/billing.js' %}"></script>
+</body>
+</html>

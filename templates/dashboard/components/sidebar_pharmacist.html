@@ -1,0 +1,19 @@
+        <div class="nav-section">
+            <span class="nav-section-title">Pharmacy</span>
+            <a href="/pharmacy/dashboard/" class="sidebar-item {% if '/pharmacy/dashboard' in request.path or request.path == '/pharmacy/' %}active{% endif %}">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/pharmacy/inventory/" class="sidebar-item {% if '/pharmacy/inventory' in request.path %}active{% endif %}">
+                <i class="fas fa-boxes"></i>
+                <span>Inventory</span>
+            </a>
+            <a href="/pharmacy/prescriptions/" class="sidebar-item {% if '/pharmacy/prescriptions' in request.path %}active{% endif %}">
+                <i class="fas fa-prescription"></i>
+                <span>Prescriptions</span>
+            </a>
+            <a href="/pharmacy/analytics/" class="sidebar-item {% if '/pharmacy/analytics' in request.path %}active{% endif %}">
+                <i class="fas fa-chart-pie"></i>
+                <span>Analytics</span>
+            </a>
+        </div>

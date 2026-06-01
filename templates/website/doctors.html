@@ -1,0 +1,252 @@
+{% extends 'website/base.html' %}
+
+{% block title %}
+Our Doctors - MedCare Hospital
+{% endblock %}
+
+{% block meta_description %}
+Meet our team of expert doctors and healthcare professionals dedicated to providing exceptional medical care.
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="min-height: 60vh;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-12 text-center">
+                <div class="hero-content">
+                    <h1 class="hero-title">Our Doctors</h1>
+                    <p class="hero-subtitle">Expert healthcare professionals you can trust</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search Section -->
+<section class="section bg-light pt-4 pb-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="input-group">
+                    <input type="text" id="doctorSearch" class="form-control form-control-lg" placeholder="Search by name or specialty...">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Doctors Grid -->
+<section class="section pb-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card doctor-card h-100">
+                    <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=200&h=200&fit=crop" alt="Dr. Sarah Johnson" class="doctor-image">
+                    <div class="card-body">
+                        <h5 class="card-title doctor-name">Dr. Sarah Johnson</h5>
+                        <p class="doctor-specialty">Cardiologist</p>
+                        <p class="card-text">15+ years experience in cardiac care and interventional cardiology.</p>
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <small class="text-secondary">(4.9)</small>
+                        </div>
+                        <a href="{% url 'website:appointment' %}" class="btn btn-primary btn-sm rounded-pill">Book Appointment</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card doctor-card h-100">
+                    <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=200&h=200&fit=crop" alt="Dr. Michael Chen" class="doctor-image">
+                    <div class="card-body">
+                        <h5 class="card-title doctor-name">Dr. Michael Chen</h5>
+                        <p class="doctor-specialty">Neurologist</p>
+                        <p class="card-text">Specialist in brain disorders, stroke, and neurological conditions.</p>
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <small class="text-secondary">(4.8)</small>
+                        </div>
+                        <a href="{% url 'website:appointment' %}" class="btn btn-primary btn-sm rounded-pill">Book Appointment</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card doctor-card h-100">
+                    <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=200&h=200&fit=crop" alt="Dr. Emily Davis" class="doctor-image">
+                    <div class="card-body">
+                        <h5 class="card-title doctor-name">Dr. Emily Davis</h5>
+                        <p class="doctor-specialty">Pediatrician</p>
+                        <p class="card-text">Dedicated to children's health with 12 years of pediatric experience.</p>
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <small class="text-secondary">(5.0)</small>
+                        </div>
+                        <a href="{% url 'website:appointment' %}" class="btn btn-primary btn-sm rounded-pill">Book Appointment</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card doctor-card h-100">
+                    <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=200&h=200&fit=crop" alt="Dr. James Wilson" class="doctor-image">
+                    <div class="card-body">
+                        <h5 class="card-title doctor-name">Dr. James Wilson</h5>
+                        <p class="doctor-specialty">Orthopedic Surgeon</p>
+                        <p class="card-text">Expert in joint replacement and sports medicine surgery.</p>
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star-half-alt text-warning"></i>
+                            <small class="text-secondary">(4.7)</small>
+                        </div>
+                        <a href="{% url 'website:appointment' %}" class="btn btn-primary btn-sm rounded-pill">Book Appointment</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card doctor-card h-100">
+                    <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=200&h=200&fit=crop" alt="Dr. Lisa Anderson" class="doctor-image">
+                    <div class="card-body">
+                        <h5 class="card-title doctor-name">Dr. Lisa Anderson</h5>
+                        <p class="doctor-specialty">Oncologist</p>
+                        <p class="card-text">Cancer specialist with expertise in chemotherapy and immunotherapy.</p>
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <small class="text-secondary">(4.9)</small>
+                        </div>
+                        <a href="{% url 'website:appointment' %}" class="btn btn-primary btn-sm rounded-pill">Book Appointment</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card doctor-card h-100">
+                    <img src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=200&h=200&fit=crop" alt="Dr. David Martinez" class="doctor-image">
+                    <div class="card-body">
+                        <h5 class="card-title doctor-name">Dr. David Martinez</h5>
+                        <p class="doctor-specialty">General Surgeon</p>
+                        <p class="card-text">Specialized in minimally invasive surgical procedures.</p>
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <small class="text-secondary">(4.8)</small>
+                        </div>
+                        <a href="{% url 'website:appointment' %}" class="btn btn-primary btn-sm rounded-pill">Book Appointment</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card doctor-card h-100">
+                    <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=200&h=200&fit=crop" alt="Dr. Rachel Brown" class="doctor-image">
+                    <div class="card-body">
+                        <h5 class="card-title doctor-name">Dr. Rachel Brown</h5>
+                        <p class="doctor-specialty">Gynecologist</p>
+                        <p class="card-text">Women's health specialist with focus on prenatal care.</p>
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <small class="text-secondary">(4.9)</small>
+                        </div>
+                        <a href="{% url 'website:appointment' %}" class="btn btn-primary btn-sm rounded-pill">Book Appointment</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card doctor-card h-100">
+                    <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=200&h=200&fit=crop" alt="Dr. Thomas Lee" class="doctor-image">
+                    <div class="card-body">
+                        <h5 class="card-title doctor-name">Dr. Thomas Lee</h5>
+                        <p class="doctor-specialty">Dermatologist</p>
+                        <p class="card-text">Skin specialist treating various dermatological conditions.</p>
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star-half-alt text-warning"></i>
+                            <small class="text-secondary">(4.6)</small>
+                        </div>
+                        <a href="{% url 'website:appointment' %}" class="btn btn-primary btn-sm rounded-pill">Book Appointment</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="section bg-light">
+    <div class="container">
+        <h2 class="section-title">Why Choose Our Doctors</h2>
+        <p class="section-subtitle">Our medical team is among the best in the field</p>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100 text-center">
+                    <i class="fas fa-graduation-cap fa-3x text-primary mb-3"></i>
+                    <h5>Highly Qualified</h5>
+                    <p class="text-secondary">All our doctors are board-certified with degrees from top medical institutions worldwide.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100 text-center">
+                    <i class="fas fa-clock fa-3x text-primary mb-3"></i>
+                    <h5>Experienced</h5>
+                    <p class="text-secondary">Average of 15+ years of clinical experience in their respective specialties.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100 text-center">
+                    <i class="fas fa-heart fa-3x text-primary mb-3"></i>
+                    <h5>Patient-Centered</h5>
+                    <p class="text-secondary">Compassionate care focused on patient comfort and positive outcomes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section">
+    <div class="container">
+        <div class="glass-card p-5 text-center bg-gradient">
+            <h3 class="text-white mb-3">Ready to Meet Our Doctors?</h3>
+            <p class="text-white-50 mb-4">Book an appointment today and experience world-class healthcare.</p>
+            <a href="{% url 'website:appointment' %}" class="btn btn-light btn-lg rounded-pill">
+                <i class="fas fa-calendar-check me-2"></i>Book Appointment Now
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        initDoctorSearch();
+    });
+</script>
+{% endblock %}

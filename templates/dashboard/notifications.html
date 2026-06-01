@@ -1,0 +1,125 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Notifications - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Notifications</h1>
+    <p class="page-subtitle">Manage your notifications and alerts</p>
+</div>
+
+<!-- Notification Actions -->
+<div class="d-flex gap-2 mb-4">
+    <button class="btn btn-primary"><i class="bi bi-check-all"></i> Mark All as Read</button>
+    <button class="btn btn-outline-secondary"><i class="bi bi-trash"></i> Delete All</button>
+</div>
+
+<!-- Notifications List -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="table-widget">
+            <div class="widget-header">
+                <h5 class="widget-title">All Notifications</h5>
+                <div class="d-flex gap-2">
+                    <select class="form-select form-select-sm" style="width: auto;">
+                        <option value="all">All Types</option>
+                        <option value="info">Info</option>
+                        <option value="success">Success</option>
+                        <option value="warning">Warning</option>
+                        <option value="error">Error</option>
+                    </select>
+                </div>
+            </div>
+            <div class="widget-body">
+                {% for notification in notifications %}
+                <div class="activity-log-item {% if not notification.is_read %}unread{% endif %}" style="border-left: 4px solid {% if notification.notification_type == 'success' %}#06d6a0{% elif notification.notification_type == 'warning' %}#ffd166{% elif notification.notification_type == 'error' %}#ef476f{% else %}#4361ee{% endif %};">
+                    <div class="activity-icon {{ notification.notification_type }}">
+                        <i class="bi bi-{% if notification.notification_type == 'success' %}check-circle{% elif notification.notification_type == 'warning' %}exclamation-triangle{% elif notification.notification_type == 'error' %}x-circle{% else %}info-circle{% endif %}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="activity-title">{{ notification.title }}</h6>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-link text-muted" data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <button class="dropdown-item mark-read-btn" data-id="{{ notification.id }}">
+                                        <i class="bi bi-check"></i> Mark as Read
+                                    </button>
+                                    <button class="dropdown-item text-danger">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="activity-description">{{ notification.message }}</p>
+                        <div class="activity-meta">
+                            <span class="activity-time">{{ notification.created_at|timesince }} ago</span>
+                            {% if notification.action_url %}
+                            <a href="{{ notification.action_url }}" class="btn btn-sm btn-outline-primary ms-2">
+                                View Details
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5">
+                    <i class="bi bi-bell-slash fs-1 text-muted"></i>
+                    <p class="mt-2 text-muted">No notifications</p>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="widget-footer">
+                <nav>
+                    <ul class="pagination pagination-sm justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#"><i class="bi bi-chevron-left"></i></a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#"><i class="bi bi-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/templates/dashboard/dashboard.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mark as read button handlers
+    document.querySelectorAll('.mark-read-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const notificationId = this.getAttribute('data-id');
+            fetch(`/dashboard/notifications/${notificationId}/read/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const activityItem = this.closest('.activity-log-item');
+                    activityItem.classList.remove('unread');
+                    activityItem.style.borderLeftColor = '#e9ecef';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

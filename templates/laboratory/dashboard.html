@@ -1,0 +1,55 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Laboratory Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="h3 mb-4">{{ page_title }}</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body text-center">
+                <h2 class="text-warning">{{ stats.pending }}</h2><p class="mb-0">Pending</p>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body text-center">
+                <h2 class="text-info">{{ stats.in_progress }}</h2><p class="mb-0">In Progress</p>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body text-center">
+                <h2 class="text-success">{{ stats.completed_today }}</h2><p class="mb-0">Completed Today</p>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body text-center">
+                <h2 class="text-primary">{{ stats.total_tests }}</h2><p class="mb-0">Test Catalog</p>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">Recent Lab Requests</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Priority</th><th>Status</th><th>Requested</th></tr></thead>
+                <tbody>
+                    {% for req in recent_requests %}
+                    <tr>
+                        <td>{{ req.request_id }}</td>
+                        <td>{{ req.patient.user.get_full_name }}</td>
+                        <td>Dr. {{ req.doctor.user.last_name }}</td>
+                        <td>{{ req.get_priority_display }}</td>
+                        <td>{{ req.get_status_display }}</td>
+                        <td>{{ req.requested_at|date:"M d, H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">No requests. Run: python manage.py seed_hospital_data</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

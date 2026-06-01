@@ -1,0 +1,259 @@
+{% extends 'website/base.html' %}
+
+{% block title %}
+AI Symptom Checker - MedCare Hospital
+{% endblock %}
+
+{% block meta_description %}
+Use our AI-powered symptom checker to get preliminary health insights before your visit. Not a replacement for professional medical advice.
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section ai-checker-section" style="min-height: 60vh;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-12 text-center">
+                <div class="hero-content">
+                    <h1 class="hero-title">AI Symptom Checker</h1>
+                    <p class="hero-subtitle">Get preliminary insights about your symptoms using our advanced AI technology</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Disclaimer -->
+<section class="section bg-danger">
+    <div class="container">
+        <div class="glass-card p-4 text-center bg-danger">
+            <h5 class="text-white mb-2"><i class="fas fa-exclamation-triangle me-2"></i>Important Disclaimer</h5>
+            <p class="text-white-50 mb-0">This AI symptom checker is for informational purposes only and should not replace professional medical advice. Always consult with a qualified healthcare provider for proper diagnosis and treatment. If you are experiencing a medical emergency, please call 911 or visit your nearest emergency room immediately.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Symptom Checker Form -->
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-card p-5">
+                    <h3 class="mb-4 text-center"><i class="fas fa-robot text-primary me-2"></i>Describe Your Symptoms</h3>
+                    <form id="symptomForm">
+                        <div class="mb-4">
+                            <label for="symptomInput" class="form-label">Please describe your symptoms in detail *</label>
+                            <textarea 
+                                class="form-control symptom-input" 
+                                id="symptomInput" 
+                                rows="6" 
+                                required
+                                placeholder="Example: I have been experiencing severe headache for the past 3 days, accompanied by nausea and sensitivity to light. The pain is mostly on the right side of my head..."
+                            ></textarea>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="symptomDuration" class="form-label">How long have you had these symptoms?</label>
+                                <select class="form-control" id="symptomDuration">
+                                    <option value="">Select duration</option>
+                                    <option value="less-than-hour">Less than an hour</option>
+                                    <option value="hours">A few hours</option>
+                                    <option value="day">1 day</option>
+                                    <option value="few-days">2-3 days</option>
+                                    <option value="week">About a week</option>
+                                    <option value="weeks">Several weeks</option>
+                                    <option value="month">A month or longer</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="symptomSeverity" class="form-label">How severe are your symptoms?</label>
+                                <select class="form-control" id="symptomSeverity">
+                                    <option value="">Select severity</option>
+                                    <option value="mild">Mild</option>
+                                    <option value="moderate">Moderate</option>
+                                    <option value="severe">Severe</option>
+                                    <option value="very-severe">Very Severe</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Additional Information (Optional)</label>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Age</label>
+                                    <input type="number" class="form-control" id="patientAge" placeholder="Your age">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Gender</label>
+                                    <select class="form-control" id="patientGender">
+                                        <option value="">Select gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Do you have any of these conditions?</label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="condition-diabetes">
+                                        <label class="form-check-label" for="condition-diabetes">Diabetes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="condition-hypertension">
+                                        <label class="form-check-label" for="condition-hypertension">High Blood Pressure</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="condition-heart">
+                                        <label class="form-check-label" for="condition-heart">Heart Disease</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="condition-pregnant">
+                                        <label class="form-check-label" for="condition-pregnant">Pregnant</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="condition-allergies">
+                                        <label class="form-check-label" for="condition-allergies">Known Allergies</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="condition-medication">
+                                        <label class="form-check-label" for="condition-medication">On Medication</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" id="analyzeBtn" class="btn btn-primary btn-lg rounded-pill px-5">
+                                <i class="fas fa-search me-2"></i>Analyze Symptoms
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Results Section -->
+<section class="section bg-light" id="resultsSection" style="display: none;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div id="results"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">Our AI-powered symptom checker in 3 simple steps</p>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="glass-card p-5 text-center h-100">
+                    <div class="service-icon mx-auto mb-4">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h4>1. Describe Symptoms</h4>
+                    <p class="text-secondary">Enter your symptoms, their duration, and severity in detail. The more information you provide, the better the analysis.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass-card p-5 text-center h-100">
+                    <div class="service-icon mx-auto mb-4">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h4>2. AI Analysis</h4>
+                    <p class="text-secondary">Our advanced AI analyzes your symptoms against a vast medical database to provide preliminary insights.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass-card p-5 text-center h-100">
+                    <div class="service-icon mx-auto mb-4">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h4>3. Get Recommendations</h4>
+                    <p class="text-secondary">Receive possible conditions, severity assessment, and recommendations. Book an appointment if needed.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="section bg-light">
+    <div class="container">
+        <h2 class="section-title">Key Features</h2>
+        <p class="section-subtitle">Why use our AI symptom checker</p>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100">
+                    <i class="fas fa-bolt fa-2x text-primary mb-3"></i>
+                    <h5>Instant Results</h5>
+                    <p class="text-secondary">Get preliminary analysis within seconds, 24/7 availability.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100">
+                    <i class="fas fa-shield-alt fa-2x text-primary mb-3"></i>
+                    <h5>Privacy First</h5>
+                    <p class="text-secondary">Your health information is secure and never shared.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100">
+                    <i class="fas fa-database fa-2x text-primary mb-3"></i>
+                    <h5>Medical Database</h5>
+                    <p class="text-secondary">Powered by comprehensive medical knowledge base.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100">
+                    <i class="fas fa-calendar-check fa-2x text-primary mb-3"></i>
+                    <h5>Easy Booking</h5>
+                    <p class="text-secondary">Book appointments directly from your results.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Emergency Notice -->
+<section class="section">
+    <div class="container">
+        <div class="glass-card p-5 text-center bg-gradient">
+            <h3 class="text-white mb-3">Medical Emergency?</h3>
+            <p class="text-white-50 mb-4">If you are experiencing a medical emergency, do not use this tool. Call emergency services immediately.</p>
+            <a href="tel:911" class="btn btn-light btn-lg rounded-pill me-3">
+                <i class="fas fa-phone-alt me-2"></i>Call 911
+            </a>
+            <a href="tel:+1234567890" class="btn btn-outline-light btn-lg rounded-pill">
+                <i class="fas fa-hospital me-2"></i>Call Hospital
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        initSymptomChecker();
+    });
+</script>
+{% endblock %}

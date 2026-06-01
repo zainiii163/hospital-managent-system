@@ -1,0 +1,167 @@
+{% extends "website/base.html" %}
+{% load static %}
+
+{% block title %}AI Healthcare Chatbot - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'ai_services/css/chatbot.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="chatbot-page">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Main Chat Interface -->
+            <div class="col-12">
+                <div class="chatbot-container">
+                    <div class="chat-header">
+                        <div class="chat-header-content">
+                            <div class="chat-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="chat-info">
+                                <h5 class="chat-title">Healthcare Assistant</h5>
+                                <p class="chat-status">
+                                    <span class="status-dot online"></span>
+                                    Online - Ready to help
+                                </p>
+                            </div>
+                        </div>
+                        <div class="chat-actions">
+                            <button class="btn-icon" id="clearChat" title="Clear Chat">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            <button class="btn-icon" id="toggleSound" title="Toggle Sound">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- Welcome Message -->
+                        <div class="message bot-message">
+                            <div class="message-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <p class="message-text">
+                                    Hello! I'm your AI Healthcare Assistant. I'm here to help you with:
+                                </p>
+                                <ul class="message-list">
+                                    <li><i class="fas fa-calendar-check"></i> Appointments and scheduling</li>
+                                    <li><i class="fas fa-pills"></i> Medication information</li>
+                                    <li><i class="fas fa-hospital"></i> Hospital services and information</li>
+                                    <li><i class="fas fa-question-circle"></i> Frequently asked questions</li>
+                                    <li><i class="fas fa-user-md"></i> General patient assistance</li>
+                                </ul>
+                                <p class="message-text">
+                                    <strong>Please note:</strong> I'm an AI assistant, not a doctor. For medical emergencies, 
+                                    please call emergency services (911) immediately.
+                                </p>
+                                <p class="message-text">How can I help you today?</p>
+                                <span class="message-time">Just now</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="quick-actions">
+                            <button class="quick-action-btn" data-message="How do I book an appointment?">
+                                <i class="fas fa-calendar-plus"></i>
+                                Book Appointment
+                            </button>
+                            <button class="quick-action-btn" data-message="What are the hospital visiting hours?">
+                                <i class="fas fa-clock"></i>
+                                Visiting Hours
+                            </button>
+                            <button class="quick-action-btn" data-message="How can I access my medical records?">
+                                <i class="fas fa-file-medical"></i>
+                                Medical Records
+                            </button>
+                            <button class="quick-action-btn" data-message="What services does the hospital provide?">
+                                <i class="fas fa-hospital-alt"></i>
+                                Hospital Services
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <div class="input-container">
+                            <button class="btn-attachment" id="attachmentBtn" title="Attach file (coming soon)">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                            <input 
+                                type="text" 
+                                class="chat-input" 
+                                id="chatInput" 
+                                placeholder="Type your message here..."
+                                autocomplete="off"
+                                maxlength="2000"
+                            >
+                            <button class="btn-send" id="sendBtn" title="Send message">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <div class="input-footer">
+                            <span class="char-count" id="charCount">0 / 2000</span>
+                            <span class="disclaimer">
+                                <i class="fas fa-info-circle"></i>
+                                AI responses may not be accurate. Consult a doctor for medical advice.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Chat Widget (for other pages) -->
+<div class="chat-widget" id="chatWidget">
+    <div class="widget-toggle" id="widgetToggle">
+        <div class="widget-icon">
+            <i class="fas fa-comments"></i>
+        </div>
+        <div class="widget-badge" id="widgetBadge" style="display: none;">
+            <span>1</span>
+        </div>
+    </div>
+    
+    <div class="widget-container" id="widgetContainer">
+        <div class="widget-header">
+            <div class="widget-avatar">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="widget-info">
+                <h6>Healthcare Assistant</h6>
+                <small>Online</small>
+            </div>
+            <button class="widget-close" id="widgetClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="widget-messages" id="widgetMessages">
+            <div class="widget-message bot">
+                <p>Hi! How can I help you today?</p>
+            </div>
+        </div>
+        
+        <div class="widget-input">
+            <input 
+                type="text" 
+                class="widget-input-field" 
+                id="widgetInput" 
+                placeholder="Type a message..."
+                maxlength="2000"
+            >
+            <button class="widget-send" id="widgetSend">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'ai_services/js/chatbot.js' %}"></script>
+{% endblock %}

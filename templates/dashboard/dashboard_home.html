@@ -1,0 +1,449 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header mb-4" data-aos="fade-down">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1 class="text-gradient mb-2">Dashboard</h1>
+            <p class="text-muted mb-0">Welcome back, {{ request.user.username|default:'Admin' }}! Here's what's happening today.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'dashboard:appointments' %}" class="btn btn-primary">
+                <i class="fas fa-calendar-plus me-2"></i>New Appointment
+            </a>
+            <a href="{% url 'dashboard:patients' %}" class="btn btn-outline">
+                <i class="fas fa-user-plus me-2"></i>Add Patient
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards Row -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-6 col-xl-3">
+        {% include 'dashboard/components/stat_card.html' with icon='users' color_class='primary' label='Total Patients' value=stats.patients.total|default:'1,234' change='+12%' change_positive=True delay=0 description='Active patients registered' %}
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        {% include 'dashboard/components/stat_card.html' with icon='calendar-check' color_class='success' label='Appointments Today' value=stats.appointments.today|default:'48' change='+8%' change_positive=True delay=100 description='Scheduled for today' %}
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        {% include 'dashboard/components/stat_card.html' with icon='dollar-sign' color_class='warning' label='Revenue This Month' value='$125,430' change='+18%' change_positive=True delay=200 description='Total revenue generated' %}
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        {% include 'dashboard/components/stat_card.html' with icon='user-md' color_class='info' label='Active Doctors' value=stats.doctors.active|default:'24' change='+2%' change_positive=True delay=300 description='Currently on duty' %}
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-8">
+        {% include 'dashboard/components/chart_card.html' with title='Revenue Overview' subtitle='Monthly revenue trends' chart_id='revenueChart' show_download=True delay=0 %}
+    </div>
+    <div class="col-12 col-xl-4">
+        {% include 'dashboard/components/chart_card.html' with title='Patient Statistics' subtitle='Patient distribution' chart_id='patientChart' chart_height=300 delay=100 %}
+    </div>
+</div>
+
+<!-- Second Row: Appointments Chart + Recent Activity -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-7">
+        {% include 'dashboard/components/chart_card.html' with title='Weekly Appointments' subtitle='Appointment status breakdown' chart_id='appointmentsChart' delay=200 %}
+    </div>
+    <div class="col-12 col-xl-5">
+        <div class="chart-card" data-aos="fade-up" data-aos-delay="300">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">Recent Activity</h5>
+                    <p class="chart-subtitle">Latest system activities</p>
+                </div>
+            </div>
+            <div class="chart-body" style="height: auto; max-height: 350px; overflow-y: auto;">
+                {% for activity in recent_activities|slice:":5" %}
+                <div class="activity-item">
+                    <div class="activity-icon activity-{{ activity.type|default:'info' }}">
+                        <i class="fas fa-{% if activity.type == 'success' %}check{% elif activity.type == 'warning' %}exclamation{% elif activity.type == 'error' %}times{% else %}info{% endif %}-circle"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h6>{{ activity.action|default:'System Update' }}</h6>
+                        <p>{{ activity.description|default:'No description available' }}</p>
+                        <small class="text-muted">{{ activity.created_at|default:'Just now' }}</small>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox text-muted" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-3">No recent activity</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Appointments Table -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="chart-card" data-aos="fade-up" data-aos-delay="400">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">Today's Appointments</h5>
+                    <p class="chart-subtitle">Scheduled appointments for today</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <div class="navbar-search" style="max-width: 250px;">
+                        <i class="fas fa-search"></i>
+                        <input type="text" class="form-control" placeholder="Search appointments...">
+                    </div>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-filter"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-body" style="height: auto;">
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar-small">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <span class="fw-semibold">John Doe</span>
+                                            <small class="d-block text-muted">ID: #PAT001</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Dr. Sarah Smith</td>
+                                <td>09:00 AM</td>
+                                <td>General Checkup</td>
+                                <td><span class="badge badge-success">Confirmed</span></td>
+                                <td>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar-small">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <span class="fw-semibold">Jane Smith</span>
+                                            <small class="d-block text-muted">ID: #PAT002</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Dr. Michael Johnson</td>
+                                <td>10:30 AM</td>
+                                <td>Follow-up</td>
+                                <td><span class="badge badge-warning">Pending</span></td>
+                                <td>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar-small">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <span class="fw-semibold">Robert Brown</span>
+                                            <small class="d-block text-muted">ID: #PAT003</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Dr. Emily Williams</td>
+                                <td>11:00 AM</td>
+                                <td>Consultation</td>
+                                <td><span class="badge badge-success">Confirmed</span></td>
+                                <td>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar-small">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <span class="fw-semibold">Emily Davis</span>
+                                            <small class="d-block text-muted">ID: #PAT004</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Dr. Sarah Smith</td>
+                                <td>02:00 PM</td>
+                                <td>Lab Results</td>
+                                <td><span class="badge badge-info">In Progress</span></td>
+                                <td>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar-small">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <span class="fw-semibold">Michael Wilson</span>
+                                            <small class="d-block text-muted">ID: #PAT005</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Dr. Michael Johnson</td>
+                                <td>03:30 PM</td>
+                                <td>General Checkup</td>
+                                <td><span class="badge badge-success">Confirmed</span></td>
+                                <td>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Revenue Chart
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+const revenueGradient = revenueCtx.createLinearGradient(0, 0, 0, 400);
+revenueGradient.addColorStop(0, 'rgba(102, 126, 234, 0.5)');
+revenueGradient.addColorStop(1, 'rgba(102, 126, 234, 0.0)');
+
+new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [{
+            label: 'Revenue',
+            data: [65000, 72000, 81000, 78000, 89000, 95000, 102000, 98000, 115000, 125430, 118000, 132000],
+            borderColor: '#667eea',
+            backgroundColor: revenueGradient,
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#667eea',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                },
+                ticks: {
+                    callback: function(value) {
+                        return '$' + value.toLocaleString();
+                    }
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                }
+            }
+        }
+    }
+});
+
+// Patient Statistics Chart
+const patientCtx = document.getElementById('patientChart').getContext('2d');
+new Chart(patientCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['New', 'Returning', 'Emergency', 'Consultation'],
+        datasets: [{
+            data: [35, 40, 15, 10],
+            backgroundColor: [
+                '#667eea',
+                '#10b981',
+                '#f59e0b',
+                '#3b82f6'
+            ],
+            borderWidth: 0,
+            hoverOffset: 10
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    usePointStyle: true,
+                    pointStyle: 'circle'
+                }
+            }
+        },
+        cutout: '65%'
+    }
+});
+
+// Weekly Appointments Chart
+const appointmentsCtx = document.getElementById('appointmentsChart').getContext('2d');
+new Chart(appointmentsCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+            label: 'Confirmed',
+            data: [45, 52, 38, 65, 48, 25, 15],
+            backgroundColor: '#10b981',
+            borderRadius: 8,
+            barThickness: 20
+        }, {
+            label: 'Pending',
+            data: [12, 18, 15, 22, 16, 8, 5],
+            backgroundColor: '#f59e0b',
+            borderRadius: 8,
+            barThickness: 20
+        }, {
+            label: 'Cancelled',
+            data: [5, 8, 6, 10, 7, 3, 2],
+            backgroundColor: '#ef4444',
+            borderRadius: 8,
+            barThickness: 20
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'top',
+                labels: {
+                    usePointStyle: true,
+                    pointStyle: 'circle'
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                }
+            }
+        }
+    }
+});
+</script>
+
+<style>
+.page-header {
+    padding: 1rem 0;
+}
+
+.activity-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.3s ease;
+}
+
+.activity-item:hover {
+    background: #f8fafc;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.activity-success {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+    color: #10b981;
+}
+
+.activity-warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%);
+    color: #f59e0b;
+}
+
+.activity-error {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
+    color: #ef4444;
+}
+
+.activity-info {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(29, 78, 216, 0.1) 100%);
+    color: #3b82f6;
+}
+
+.activity-content h6 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    color: #1e293b;
+}
+
+.activity-content p {
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+    color: #64748b;
+}
+
+.activity-content small {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends 'website/base.html' %}
+
+{% block title %}
+Blog - MedCare Hospital
+{% endblock %}
+
+{% block meta_description %}
+Read our latest health articles, medical news, and wellness tips from our expert healthcare professionals.
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="min-height: 60vh;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-12 text-center">
+                <div class="hero-content">
+                    <h1 class="hero-title">Health Blog</h1>
+                    <p class="hero-subtitle">Expert insights on health, wellness, and medical care</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Post -->
+<section class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card border-0 shadow-lg overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=800&h=400&fit=crop" alt="Featured Post" class="card-img-top">
+                    <div class="card-body p-5">
+                        <span class="badge bg-primary mb-3">Featured</span>
+                        <h2 class="card-title mb-3">The Future of Healthcare: AI and Machine Learning</h2>
+                        <p class="card-text text-secondary mb-3">Artificial intelligence is revolutionizing healthcare by enabling more accurate diagnoses, personalized treatment plans, and improved patient outcomes. Learn how AI is shaping the future of medicine.</p>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=40&h=40&fit=crop" alt="Author" class="rounded-circle me-2">
+                                <div>
+                                    <small class="fw-bold">Dr. Sarah Johnson</small>
+                                    <br><small class="text-secondary">Cardiologist</small>
+                                </div>
+                            </div>
+                            <small class="text-secondary"><i class="far fa-calendar me-1"></i>May 5, 2024</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blog Posts Grid -->
+<section class="section bg-light">
+    <div class="container">
+        <h2 class="section-title">Latest Articles</h2>
+        <p class="section-subtitle">Stay informed with our expert health articles</p>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=250&fit=crop" alt="Heart Health" class="card-img-top">
+                    <div class="card-body">
+                        <span class="badge bg-info mb-2">Cardiology</span>
+                        <h5 class="card-title">10 Tips for a Healthy Heart</h5>
+                        <p class="card-text text-secondary">Simple lifestyle changes that can significantly improve your cardiovascular health and reduce heart disease risk.</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <small class="text-secondary"><i class="far fa-clock me-1"></i>5 min read</small>
+                            <a href="#" class="btn btn-link text-primary p-0">Read More <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=250&fit=crop" alt="Mental Health" class="card-img-top">
+                    <div class="card-body">
+                        <span class="badge bg-success mb-2">Wellness</span>
+                        <h5 class="card-title">Mental Health in the Digital Age</h5>
+                        <p class="card-text text-secondary">Understanding the impact of technology on mental health and strategies for maintaining digital wellness.</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <small class="text-secondary"><i class="far fa-clock me-1"></i>7 min read</small>
+                            <a href="#" class="btn btn-link text-primary p-0">Read More <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=400&h=250&fit=crop" alt="Nutrition" class="card-img-top">
+                    <div class="card-body">
+                        <span class="badge bg-warning mb-2">Nutrition</span>
+                        <h5 class="card-title">The Truth About Superfoods</h5>
+                        <p class="card-text text-secondary">Separating fact from fiction about superfoods and understanding what truly constitutes a healthy diet.</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <small class="text-secondary"><i class="far fa-clock me-1"></i>6 min read</small>
+                            <a href="#" class="btn btn-link text-primary p-0">Read More <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400&h=250&fit=crop" alt="Preventive Care" class="card-img-top">
+                    <div class="card-body">
+                        <span class="badge bg-primary mb-2">Preventive</span>
+                        <h5 class="card-title">Essential Health Screenings by Age</h5>
+                        <p class="card-text text-secondary">A guide to the health screenings you need at every stage of life for early detection and prevention.</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <small class="text-secondary"><i class="far fa-clock me-1"></i>8 min read</small>
+                            <a href="#" class="btn btn-link text-primary p-0">Read More <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <img src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=400&h=250&fit=crop" alt="Technology" class="card-img-top">
+                    <div class="card-body">
+                        <span class="badge bg-danger mb-2">Technology</span>
+                        <h5 class="card-title">Telemedicine: The New Normal</h5>
+                        <p class="card-text text-secondary">How virtual healthcare is transforming patient care and making medical services more accessible.</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <small class="text-secondary"><i class="far fa-clock me-1"></i>5 min read</small>
+                            <a href="#" class="btn btn-link text-primary p-0">Read More <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=250&fit=crop" alt="Sleep" class="card-img-top">
+                    <div class="card-body">
+                        <span class="badge bg-info mb-2">Wellness</span>
+                        <h5 class="card-title">The Science of Better Sleep</h5>
+                        <p class="card-text text-secondary">Evidence-based strategies for improving sleep quality and addressing common sleep disorders.</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <small class="text-secondary"><i class="far fa-clock me-1"></i>6 min read</small>
+                            <a href="#" class="btn btn-link text-primary p-0">Read More <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-5">
+            <button class="btn btn-primary btn-lg rounded-pill">Load More Articles</button>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Browse by Category</h2>
+        <p class="section-subtitle">Find articles on topics that interest you</p>
+        
+        <div class="row g-3">
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-card p-3 text-center h-100">
+                    <i class="fas fa-heartbeat fa-2x text-primary mb-2"></i>
+                    <h6>Cardiology</h6>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-card p-3 text-center h-100">
+                    <i class="fas fa-brain fa-2x text-primary mb-2"></i>
+                    <h6>Neurology</h6>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-card p-3 text-center h-100">
+                    <i class="fas fa-apple-alt fa-2x text-primary mb-2"></i>
+                    <h6>Nutrition</h6>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-card p-3 text-center h-100">
+                    <i class="fas fa-running fa-2x text-primary mb-2"></i>
+                    <h6>Fitness</h6>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-card p-3 text-center h-100">
+                    <i class="fas fa-brain fa-2x text-primary mb-2"></i>
+                    <h6>Mental Health</h6>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-card p-3 text-center h-100">
+                    <i class="fas fa-microscope fa-2x text-primary mb-2"></i>
+                    <h6>Research</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter -->
+<section class="section bg-light">
+    <div class="container">
+        <div class="glass-card p-5 text-center">
+            <h3 class="mb-3">Subscribe to Our Newsletter</h3>
+            <p class="text-secondary mb-4">Get the latest health tips and medical news delivered to your inbox.</p>
+            <form class="row g-3 justify-content-center">
+                <div class="col-md-6">
+                    <input type="email" class="form-control form-control-lg" placeholder="Enter your email address" required>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill">Subscribe</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

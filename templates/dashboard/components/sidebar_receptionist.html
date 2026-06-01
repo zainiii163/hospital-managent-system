@@ -1,0 +1,31 @@
+        <div class="nav-section">
+            <span class="nav-section-title">Reception</span>
+            <a href="{% url 'dashboard:receptionist_dashboard' %}" class="sidebar-item {% if request.resolver_match.url_name == 'receptionist_dashboard' %}active{% endif %}">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'dashboard:appointments' %}" class="sidebar-item {% if request.resolver_match.url_name == 'appointments' %}active{% endif %}">
+                <i class="fas fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="{% url 'dashboard:patients' %}" class="sidebar-item {% if request.resolver_match.url_name == 'patients' %}active{% endif %}">
+                <i class="fas fa-users"></i>
+                <span>Patients</span>
+            </a>
+            <a href="{% url 'dashboard:billing' %}" class="sidebar-item {% if request.resolver_match.url_name == 'billing' %}active{% endif %}">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Billing</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-section-title">Quick Links</span>
+            <a href="{% url 'website:appointment' %}" class="sidebar-item">
+                <i class="fas fa-calendar-plus"></i>
+                <span>Book Appointment</span>
+            </a>
+            <a href="/ai/chatbot/" class="sidebar-item {% if 'chatbot' in request.path %}active{% endif %}">
+                <i class="fas fa-robot"></i>
+                <span>AI Assistant</span>
+            </a>
+        </div>

@@ -1,0 +1,920 @@
+{% extends "website/base.html" %}
+
+{% block title %}Book Appointment - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+.glass-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border-radius: 1.5rem;
+}
+
+.calendar-day {
+    min-height: 100px;
+    border: 2px solid #e2e8f0;
+    border-radius: 1rem;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.calendar-day:hover:not(.disabled) {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    border-color: #667eea;
+}
+
+.calendar-day.selected {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.calendar-day.disabled {
+    background: #f8f9fa;
+    color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.calendar-day.has-appointments {
+    border-left: 4px solid #10b981;
+}
+
+.time-slot {
+    padding: 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.time-slot:hover:not(.disabled) {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+.time-slot.selected {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.time-slot.disabled {
+    background: #f8f9fa;
+    color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.time-slot.emergency {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.doctor-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.doctor-card:hover {
+    border-color: #667eea;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+}
+
+.doctor-card.selected {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+}
+
+.step-indicator {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.step-indicator::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #e2e8f0;
+    z-index: 0;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    background: white;
+    padding: 0 10px;
+}
+
+.step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #64748b;
+    transition: all 0.3s ease;
+}
+
+.step.active .step-circle {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.step.completed .step-circle {
+    background: #10b981;
+    color: white;
+}
+
+.step-label {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.step.active .step-label {
+    color: #667eea;
+}
+
+.booking-summary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.queue-prediction {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(239, 68, 68, 0.1) 100%);
+    border: 2px solid rgba(245, 158, 11, 0.3);
+    border-radius: 1rem;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.priority-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 2rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.priority-emergency {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+}
+
+.priority-high {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+}
+
+.priority-normal {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.priority-low {
+    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    color: white;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 1rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+p-4" data-as="fa-up" ataaosduration="1000
+.btn-primary:disabled { mb-4" style="font-size:2re; font-weight: 800; ackground: lineargradient(135deg, #667eea 0%, #76ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    opacity: 0.5;fasfa
+}
+
+.btn-outline-secondary {
+    border: 2px solid #e2e8f0;
+    border-radius: 1rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    color: #64748b;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+    border-color: #667eea;
+    color: #667eea;
+    transform: translateY(-2px);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    border-radius: 1rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+}
+
+.form-control, .form-select {
+    border-radius: 1rem;
+    border: 2px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.modal-content {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 1.5rem;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.modal-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    padding: 1.5rem;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .calendar-day {
+        min-height: 60px;
+        font-size: 0.75rem;
+        padding: 0.5rem;
+    }
+
+    .step-indicator {
+        flex-wrap: wrap;
+    }
+
+    .step {
+        flex: 1 1 50%;
+        margin-bottom: 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="glass-card rounded-3 p-4">
+                <h2 class="text-center mb-4">
+                    <i class="bi bi-calendar-check me-2"></i>
+                    Book an Appointment
+                </h2>
+
+                <!-- Step Indicator -->
+                <div class="step-indicator">
+                    <div class="step active" id="step1-indicator">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Select Doctor</div>
+                    </div>
+                    <div class="step" id="step2-indicator">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Choose Date</div>
+                    </div>
+                    <div class="step" id="step3-indicator">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Select Time</div>
+                    </div>
+                    <div class="step" id="step4-indicator">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Confirm</div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Select Doctor -->
+                <div id="step1" class="booking-step">
+                    <h4 class="mb-3">Select a Doctor</h4>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="doctor-search" 
+                               placeholder="Search by name or specialization...">
+                    </div>
+                    <div class="row" id="doctors-grid">
+                        <!-- Doctors will be loaded here -->
+                    </div>
+                    <div class="d-flex justify-content-end mt-4">
+                        <button class="btn btn-primary btn-lg" id="next-to-step2" disabled>
+                            Next <i class="bi bi-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Choose Date -->
+                <div id="step2" class="booking-step d-none">
+                    <h4 class="mb-3">Choose Appointment Date</h4>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <button class="btn btn-outline-primary" id="prev-month">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                                <h5 id="current-month-year" class="mb-0"></h5>
+                                <button class="btn btn-outline-primary" id="next-month">
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                            <div class="row g-2" id="calendar-grid">
+                                <!-- Calendar will be generated here -->
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="booking-summary">
+                                <h5 class="mb-3">Selected Doctor</h5>
+                                <div id="selected-doctor-summary"></div>
+                            </div>
+                            <div class="mt-3">
+                                <h6>Legend:</h6>
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="calendar-day has-appointments me-2" style="width: 20px; height: 20px; min-height: auto;"></div>
+                                    <small>Has appointments</small>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="calendar-day disabled me-2" style="width: 20px; height: 20px; min-height: auto;"></div>
+                                    <small>Unavailable</small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <div class="calendar-day selected me-2" style="width: 20px; height: 20px; min-height: auto;"></div>
+                                    <small>Selected</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <button class="btn btn-outline-secondary" id="back-to-step1">
+                            <i class="bi bi-arrow-left me-2"></i> Back
+                        </button>
+                        <button class="btn btn-primary btn-lg" id="next-to-step3" disabled>
+                            Next <i class="bi bi-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Select Time Slot -->
+                <div id="step3" class="booking-step d-none">
+                    <h4 class="mb-3">Select Time Slot</h4>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label class="form-label">Appointment Type</label>
+                                <select class="form-select" id="appointment-type">
+                                    <option value="consultation">General Consultation</option>
+                                    <option value="follow_up">Follow-up</option>
+                                    <option value="checkup">Checkup</option>
+                                    <option value="lab_test">Lab Test</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Priority</label>
+                                <select class="form-select" id="appointment-priority">
+                                    <option value="normal">Normal</option>
+                                    <option value="high">High</option>
+                                    <option value="emergency">Emergency</option>
+                                </select>
+                            </div>
+                            <h6 class="mb-3">Available Time Slots</h6>
+                            <div class="row g-2" id="time-slots-grid">
+                                <!-- Time slots will be loaded here -->
+                            </div>
+                            <div id="queue-prediction" class="queue-prediction d-none">
+                                <h6><i class="bi bi-clock-history me-2"></i>Queue Prediction</h6>
+                                <div id="prediction-details"></div>
+   Initialize AOS
+document.addEventListener('DOMContentLoaded', function() {
+    AOS.init({
+        duration: 800,
+        easing: 'ease-in-out',
+        once: true
+    });
+    
+    // Initialize booking
+    loadDoctors();
+    setupEventListeners();
+});
+
+//                          </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="booking-summary">
+                                <h5 class="mb-3">Booking Summary</h5>
+                                <div id="booking-summary-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <button class="btn btn-outline-secondary" id="back-to-step2">
+                            <i class="bi bi-arrow-left me-2"></i> Back
+                        </button>
+                        <button class="btn btn-primary btn-lg" id="next-to-step4" disabled>
+                            Next <i class="bi bi-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Confirm Booking -->
+                <div id="step4" class="booking-step d-none">
+                    <h4 class="mb-3">Confirm Your Appointment</h4>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <form id="booking-form">
+                                <div class="mb-3">
+                                    <label class="form-label">Reason for Visit *</label>
+                                    <textarea class="form-control" id="reason" rows="3" required
+                                              placeholder="Please describe why you need this appointment"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Symptoms</label>
+                                    <textarea class="form-control" id="symptoms" rows="2"
+                                              placeholder="Describe any symptoms you're experiencing"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Additional Notes</label>
+                                    <textarea class="form-control" id="notes" rows="2"
+                                              placeholder="Any additional information"></textarea>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="confirm-booking" required>
+                                    <label class="form-check-label" for="confirm-booking">
+                                        I confirm that all the information provided is correct
+                                    </label>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="booking-summary">
+                                <h5 class="mb-3">Appointment Details</h5>
+                                <div id="final-booking-summary"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <button class="btn btn-outline-secondary" id="back-to-step3">
+                            <i class="bi bi-arrow-left me-2"></i> Back
+                        </button>
+                        <button class="btn btn-success btn-lg" id="confirm-booking-btn">
+                            <i class="bi bi-check-circle me-2"></i> Confirm Booking
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3 mb-0" id="loading-message">Processing...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// State management
+let bookingState = {
+    selectedDoctor: null,
+    selectedDate: null,
+    selectedTimeSlot: null,
+    appointmentType: 'consultation',
+    priority: 'normal',
+    currentMonth: new Date().getMonth(),
+    currentYear: new Date().getFullYear()
+};
+
+// API Base URL
+const API_BASE = '/api/appointments';
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    loadDoctors();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    document.getElementById('doctor-search').addEventListener('input', filterDoctors);
+    document.getElementById('prev-month').addEventListener('click', () => changeMonth(-1));
+    document.getElementById('next-month').addEventListener('click', () => changeMonth(1));
+    document.getElementById('appointment-type').addEventListener('change', (e) => {
+        bookingState.appointmentType = e.target.value;
+    });
+    document.getElementById('appointment-priority').addEventListener('change', (e) => {
+        bookingState.priority = e.target.value;
+        updateQueuePrediction();
+    });
+
+    // Navigation buttons
+    document.getElementById('next-to-step2').addEventListener('click', () => goToStep(2));
+    document.getElementById('next-to-step3').addEventListener('click', () => goToStep(3));
+    document.getElementById('next-to-step4').addEventListener('click', () => goToStep(4));
+    document.getElementById('back-to-step1').addEventListener('click', () => goToStep(1));
+    document.getElementById('back-to-step2').addEventListener('click', () => goToStep(2));
+    document.getElementById('back-to-step3').addEventListener('click', () => goToStep(3));
+    document.getElementById('confirm-booking-btn').addEventListener('click', confirmBooking);
+}
+
+async function loadDoctors() {
+    try {
+        showLoading('Loading doctors...');
+        const response = await fetch('/api/doctors/');
+        const doctors = await response.json();
+        displayDoctors(doctors);
+        hideLoading();
+    } catch (error) {
+        console.error('Error loading doctors:', error);
+        hideLoading();
+    }
+}
+
+function displayDoctors(doctors) {
+    const grid = document.getElementById('doctors-grid');
+    grid.innerHTML = doctors.map(doctor => `
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="doctor-card p-3" data-doctor-id="${doctor.id}" onclick="selectDoctor(${doctor.id})">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-3"
+                         style="width: 60px; height: 60px;">
+                        <i class="bi bi-person-fill text-white fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1">Dr. ${doctor.user.first_name} ${doctor.user.last_name}</h6>
+                        <p class="mb-1 text-muted small">${doctor.specializations.map(s => s.name).join(', ')}</p>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-star-fill text-warning me-1"></i>
+                            <small>${doctor.rating.toFixed(1)}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterDoctors(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const cards = document.querySelectorAll('.doctor-card');
+    cards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+    });
+}
+
+function selectDoctor(doctorId) {
+    document.querySelectorAll('.doctor-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    const selectedCard = document.querySelector(`.doctor-card[data-doctor-id="${doctorId}"]`);
+    selectedCard.classList.add('selected');
+    
+    bookingState.selectedDoctor = doctorId;
+    document.getElementById('next-to-step2').disabled = false;
+    
+    // Update summary
+    const doctorName = selectedCard.querySelector('h6').textContent;
+    document.getElementById('selected-doctor-summary').innerHTML = `
+        <p class="mb-1"><strong>Doctor:</strong> ${doctorName}</p>
+    `;
+}
+
+function goToStep(step) {
+    document.querySelectorAll('.booking-step').forEach(s => s.classList.add('d-none'));
+    document.getElementById(`step${step}`).classList.remove('d-none');
+    
+    // Update step indicators
+    for (let i = 1; i <= 4; i++) {
+        const indicator = document.getElementById(`step${i}-indicator`);
+        indicator.classList.remove('active', 'completed');
+        if (i < step) {
+            indicator.classList.add('completed');
+        } else if (i === step) {
+            indicator.classList.add('active');
+        }
+    }
+
+    if (step === 2) {
+        generateCalendar();
+    } else if (step === 3) {
+        loadTimeSlots();
+    } else if (step === 4) {
+        updateFinalSummary();
+    }
+}
+
+function generateCalendar() {
+    const grid = document.getElementById('calendar-grid');
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                       'July', 'August', 'September', 'October', 'November', 'December'];
+    
+    document.getElementById('current-month-year').textContent = 
+        `${monthNames[bookingState.currentMonth]} ${bookingState.currentYear}`;
+    
+    const firstDay = new Date(bookingState.currentYear, bookingState.currentMonth, 1);
+    const lastDay = new Date(bookingState.currentYear, bookingState.currentMonth + 1, 0);
+    const startingDay = firstDay.getDay();
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    let html = '';
+    
+    // Day headers
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    dayNames.forEach(day => {
+        html += `<div class="col text-center fw-bold py-2">${day}</div>`;
+    });
+    
+    // Empty cells for days before the first day of the month
+    for (let i = 0; i < startingDay; i++) {
+        html += '<div class="col"></div>';
+    }
+    
+    // Days of the month
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+        const date = new Date(bookingState.currentYear, bookingState.currentMonth, day);
+        const isPast = date < today;
+        const isSelected = bookingState.selectedDate && 
+                          date.toDateString() === bookingState.selectedDate.toDateString();
+        
+        let classes = 'calendar-day col';
+        if (isPast) classes += ' disabled';
+        if (isSelected) classes += ' selected';
+        
+        html += `
+            <div class="${classes}" data-date="${date.toISOString()}" 
+                 onclick="${isPast ? '' : `selectDate('${date.toISOString()}')`}">
+                <div class="fw-bold">${day}</div>
+            </div>
+        `;
+    }
+    
+    grid.innerHTML = html;
+}
+
+function changeMonth(delta) {
+    bookingState.currentMonth += delta;
+    if (bookingState.currentMonth > 11) {
+        bookingState.currentMonth = 0;
+        bookingState.currentYear++;
+    } else if (bookingState.currentMonth < 0) {
+        bookingState.currentMonth = 11;
+        bookingState.currentYear--;
+    }
+    generateCalendar();
+}
+
+function selectDate(dateStr) {
+    document.querySelectorAll('.calendar-day').forEach(day => {
+        day.classList.remove('selected');
+    });
+    
+    const selectedDay = document.querySelector(`.calendar-day[data-date="${dateStr}"]`);
+    selectedDay.classList.add('selected');
+    
+    bookingState.selectedDate = new Date(dateStr);
+    document.getElementById('next-to-step3').disabled = false;
+    
+    updateBookingSummary();
+}
+
+async function loadTimeSlots() {
+    if (!bookingState.selectedDoctor || !bookingState.selectedDate) return;
+    
+    try {
+        showLoading('Loading available slots...');
+        const dateStr = bookingState.selectedDate.toISOString().split('T')[0];
+        const response = await fetch(
+            `${API_BASE}/time-slots/available/?doctor_id=${bookingState.selectedDoctor}&date=${dateStr}`
+        );
+        const data = await response.json();
+        displayTimeSlots(data.available_slots || []);
+        hideLoading();
+    } catch (error) {
+        console.error('Error loading time slots:', error);
+        hideLoading();
+    }
+}
+
+function displayTimeSlots(slots) {
+    const grid = document.getElementById('time-slots-grid');
+    if (slots.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center text-muted">No available slots for this date</div>';
+        return;
+    }
+    
+    grid.innerHTML = slots.map(slot => `
+        <div class="col-md-4 col-sm-6">
+            <div class="time-slot" 
+                 data-time="${slot.start_time}"
+                 onclick="selectTimeSlot('${slot.start_time}', '${slot.end_time}')">
+                <div class="fw-bold">${formatTime(slot.start_time)}</div>
+                <small class="text-muted">- ${formatTime(slot.end_time)}</small>
+            </div>
+        </div>
+    `).join('');
+}
+
+function formatTime(timeStr) {
+    const [hours, minutes] = timeStr.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const hour12 = hour % 12 || 12;
+    return `${hour12}:${minutes} ${ampm}`;
+}
+
+function selectTimeSlot(startTime, endTime) {
+    document.querySelectorAll('.time-slot').forEach(slot => {
+        slot.classList.remove('selected');
+    });
+    
+    const selectedSlot = document.querySelector(`.time-slot[data-time="${startTime}"]`);
+    selectedSlot.classList.add('selected');
+    
+    bookingState.selectedTimeSlot = { start: startTime, end: endTime };
+    document.getElementById('next-to-step4').disabled = false;
+    
+    updateBookingSummary();
+    updateQueuePrediction();
+}
+
+function updateBookingSummary() {
+    const summary = document.getElementById('booking-summary-content');
+    const doctorName = document.querySelector('.doctor-card.selected h6').textContent;
+    
+    summary.innerHTML = `
+        <p class="mb-1"><strong>Doctor:</strong> ${doctorName}</p>
+        <p class="mb-1"><strong>Date:</strong> ${bookingState.selectedDate.toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        })}</p>
+        ${bookingState.selectedTimeSlot ? `
+            <p class="mb-1"><strong>Time:</strong> ${formatTime(bookingState.selectedTimeSlot.start)} - 
+            ${formatTime(bookingState.selectedTimeSlot.end)}</p>
+        ` : ''}
+        <p class="mb-0"><strong>Type:</strong> ${bookingState.appointmentType.replace('_', ' ')}</p>
+    `;
+}
+
+async function updateQueuePrediction() {
+    if (!bookingState.selectedDoctor) return;
+    
+    try {
+        const response = await fetch(`${API_BASE}/queues/predict_wait_time/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                doctor_id: bookingState.selectedDoctor,
+                priority: bookingState.priority
+            })
+        });
+        const prediction = await response.json();
+        
+        document.getElementById('queue-prediction').classList.remove('d-none');
+        document.getElementById('prediction-details').innerHTML = `
+            <p class="mb-1"><strong>Patients ahead:</strong> ${prediction.patients_ahead}</p>
+            <p class="mb-1"><strong>Avg consultation time:</strong> ${prediction.average_consultation_time} min</p>
+            <p class="mb-0"><strong>Estimated wait:</strong> ${prediction.predicted_wait_minutes} minutes</p>
+        `;
+    } catch (error) {
+        console.error('Error getting queue prediction:', error);
+    }
+}
+
+function updateFinalSummary() {
+    const summary = document.getElementById('final-booking-summary');
+    const doctorName = document.querySelector('.doctor-card.selected h6').textContent;
+    const priorityClass = `priority-${bookingState.priority}`;
+    
+    summary.innerHTML = `
+        <p class="mb-1"><strong>Doctor:</strong> ${doctorName}</p>
+        <p class="mb-1"><strong>Date:</strong> ${bookingState.selectedDate.toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        })}</p>
+        <p class="mb-1"><strong>Time:</strong> ${formatTime(bookingState.selectedTimeSlot.start)} - 
+        ${formatTime(bookingState.selectedTimeSlot.end)}</p>
+        <p class="mb-1"><strong>Type:</strong> ${bookingState.appointmentType.replace('_', ' ')}</p>
+        <p class="mb-0"><strong>Priority:</strong> <span class="priority-badge ${priorityClass}">${bookingState.priority}</span></p>
+    `;
+}
+
+async function confirmBooking() {
+    const form = document.getElementById('booking-form');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    const bookingData = {
+        patient: 1, // This should come from authenticated user
+        doctor: bookingState.selectedDoctor,
+        appointment_date: new Date(
+            bookingState.selectedDate.getFullYear(),
+            bookingState.selectedDate.getMonth(),
+            bookingState.selectedDate.getDate(),
+            parseInt(bookingState.selectedTimeSlot.start.split(':')[0]),
+            parseInt(bookingState.selectedTimeSlot.start.split(':')[1])
+        ).toISOString(),
+        appointment_type: bookingState.appointmentType,
+        reason: document.getElementById('reason').value,
+        symptoms: document.getElementById('symptoms').value,
+        notes: document.getElementById('notes').value
+    };
+    
+    try {
+        showLoading('Confirming your appointment...');
+        const response = await fetch(`${API_BASE}/appointments/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bookingData)
+        });
+        
+        if (response.ok) {
+            const appointment = await response.json();
+            hideLoading();
+            alert('Appointment booked successfully! Your appointment ID is: ' + appointment.appointment_id);
+            window.location.href = '/dashboard/';
+        } else {
+            const error = await response.json();
+            hideLoading();
+            alert('Error booking appointment: ' + (error.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error booking appointment:', error);
+        hideLoading();
+        alert('Error booking appointment. Please try again.');
+    }
+}
+
+function showLoading(message) {
+    document.getElementById('loading-message').textContent = message;
+    new bootstrap.Modal(document.getElementById('loadingModal')).show();
+}
+
+function hideLoading() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('loadingModal'));
+    if (modal) modal.hide();
+}
+</script>
+{% endblock %}

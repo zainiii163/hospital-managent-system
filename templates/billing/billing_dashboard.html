@@ -1,0 +1,771 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Billing Dashboard - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-header {
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    color: #64748b;
+    font-size: 1rem;
+    margin-bottom: 0;
+}
+
+.welcome-card {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.welcome-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.75rem;
+    flex-shrink: 0;
+}
+
+.welcome-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+}
+
+.welcome-text {
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+.summary-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.summary-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.summary-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.summary-card-blue .summary-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.summary-card-green .summary-icon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.summary-card-orange .summary-icon {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+}
+
+.summary-card-red .summary-icon {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+}
+
+.summary-label {
+    color: #64748b;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.summary-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+
+.summary-change {
+    color: #10b981;
+    font-size: 0.85rem;
+    margin-bottom: 0;
+}
+
+.chart-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    overflow: hidden;
+}
+
+.chart-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    background: rgba(255, 255, 255, 0.5);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chart-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.25rem;
+}
+
+.chart-subtitle {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+.chart-body {
+    padding: 1.5rem;
+}
+
+.table-widget {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    overflow: hidden;
+}
+
+.widget-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    background: rgba(255, 255, 255, 0.5);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.widget-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0;
+}
+
+.widget-body {
+    padding: 1.5rem;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    border-bottom: 2px solid #e2e8f0;
+    color: #64748b;
+    font-weight: 600;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.table tbody td {
+    padding: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    color: #1e293b;
+}
+
+.table tbody tr:hover {
+    background: rgba(102, 126, 234, 0.05);
+}
+
+.info-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    height: 100%;
+}
+
+.info-card-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.info-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.info-icon-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.info-icon-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.info-icon-info {
+    background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+}
+
+.info-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0;
+}
+
+.info-description {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+.info-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.info-list li {
+    color: #64748b;
+    padding: 0.25rem 0;
+    font-size: 0.9rem;
+}
+
+.info-list i {
+    color: #10b981;
+    margin-right: 0.5rem;
+}
+
+.info-links {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 1rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+.btn-outline-primary {
+    border: 2px solid #667eea;
+    border-radius: 1rem;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    color: #667eea;
+    transition: all 0.3s ease;
+    font-size: 0.875rem;
+}
+
+.btn-outline-primary:hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+    transform: translateY(-2px);
+}
+
+.btn-outline-success {
+    border: 2px solid #10b981;
+    border-radius: 1rem;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    color: #10b981;
+    transition: all 0.3s ease;
+    font-size: 0.875rem;
+}
+
+.btn-outline-success:hover {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border-color: transparent;
+    transform: translateY(-2px);
+}
+
+.btn-floating {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+.btn-floating:hover {
+    transform: scale(1.1);
+}
+
+.modal-content {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 1.5rem;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.modal-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    padding: 1.5rem;
+}
+
+.modal-title {
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.form-select {
+    border-radius: 1rem;
+    border: 2px solid #e2e8f0;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        padding: 1.5rem;
+    }
+    
+    .page-title {
+        font-size: 1.5rem;
+    }
+    
+    .welcome-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .summary-value {
+        font-size: 1.5rem;
+    }
+    
+    .btn-floating {
+        bottom: 1rem;
+        right: 1rem;
+        width: 50px;
+        height: 50px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header" data-aos="fade-down" data-aos-duration="1000">
+    <h1 class="page-title">Billing Dashboard</h1>
+    <p class="page-subtitle">Manage invoices, payments, expenses, and revenue</p>
+</div>
+
+<!-- Welcome Card -->
+<div class="welcome-card mb-4" data-aos="fade-up" data-aos-delay="100">
+    <div class="welcome-icon">
+        <i class="fas fa-info-circle"></i>
+    </div>
+    <div class="welcome-content">
+        <h5 class="welcome-title">Welcome to the Billing Dashboard!</h5>
+        <p class="welcome-text">This dashboard provides a comprehensive overview of your billing operations. Track revenue, manage invoices, monitor payments, and analyze expenses all in one place.</p>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="summary-card summary-card-blue">
+            <div class="summary-icon">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div>
+                <h6 class="summary-label">Total Revenue</h6>
+                <h3 class="summary-value" id="totalRevenue">$0.00</h3>
+                <p class="summary-change">
+                    <i class="fas fa-arrow-up"></i> <span id="revenueChange">0%</span> from last month
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+        <div class="summary-card summary-card-green">
+            <div class="summary-icon">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+            <div>
+                <h6 class="summary-label">Total Invoices</h6>
+                <h3 class="summary-value" id="totalInvoices">0</h3>
+                <p class="summary-change">
+                    <i class="fas fa-arrow-up"></i> <span id="invoiceChange">0%</span> from last month
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+        <div class="summary-card summary-card-orange">
+            <div class="summary-icon">
+                <i class="fas fa-coins"></i>
+            </div>
+            <div>
+                <h6 class="summary-label">Total Payments</h6>
+                <h3 class="summary-value" id="totalPayments">$0.00</h3>
+                <p class="summary-change">
+                    <i class="fas fa-arrow-up"></i> <span id="paymentChange">0%</span> from last month
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="500">
+        <div class="summary-card summary-card-red">
+            <div class="summary-icon">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div>
+                <h6 class="summary-label">Total Expenses</h6>
+                <h3 class="summary-value" id="totalExpenses">$0.00</h3>
+                <p class="summary-change">
+                    <i class="fas fa-arrow-down"></i> <span id="expenseChange">0%</span> from last month
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue Overview Chart -->
+<div class="row g-4 mb-4">
+    <div class="col-12" data-aos="fade-up" data-aos-delay="600">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title">Revenue Overview</h5>
+                    <p class="chart-subtitle">Track your revenue over time</p>
+                </div>
+                <div class="chart-actions">
+                    <select class="form-select form-select-sm" id="chartPeriod">
+                        <option value="30">This Month</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="365">Last Year</option>
+                    </select>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="revenueChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Invoices Table -->
+<div class="row g-4 mb-4">
+    <div class="col-12" data-aos="fade-up" data-aos-delay="700">
+        <div class="table-widget">
+            <div class="widget-header">
+                <h5 class="widget-title">Recent Invoices</h5>
+                <a href="/billing/invoices/" class="btn btn-primary btn-sm">View All</a>
+            </div>
+            <div class="widget-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Patient</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentInvoices">
+                            <tr>
+                                <td colspan="5" class="text-center">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Section Cards -->
+<div class="row g-4">
+    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="800">
+        <div class="info-card">
+            <div class="info-card-header">
+                <div class="info-icon info-icon-success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h6 class="info-title">Online</h6>
+            </div>
+            <p class="info-description">The billing system is running correctly. You can access the API endpoints and admin panel.</p>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="900">
+        <div class="info-card">
+            <div class="info-card-header">
+                <div class="info-icon info-icon-primary">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h6 class="info-title">Fully Functional</h6>
+            </div>
+            <ul class="info-list">
+                <li><i class="fas fa-check"></i> Invoice Management</li>
+                <li><i class="fas fa-check"></i> Payment Tracking</li>
+                <li><i class="fas fa-check"></i> Expense Management</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="1000">
+        <div class="info-card">
+            <div class="info-card-header">
+                <div class="info-icon info-icon-info">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <h6 class="info-title">Ready to Use</h6>
+            </div>
+            <div class="info-links">
+                <a href="/admin/" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-cog me-1"></i> Admin Panel
+                </a>
+                <a href="/api/billing/" class="btn btn-sm btn-outline-success">
+                    <i class="fas fa-code me-1"></i> Billing API
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions Modal -->
+<div class="modal fade" id="quickActionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Quick Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-grid gap-3">
+                    <button class="btn btn-outline-primary btn-lg" onclick="location.href='/billing/invoices/create/'">
+                        <i class="fas fa-plus-circle me-2"></i>Create Invoice
+                    </button>
+                    <button class="btn btn-outline-success btn-lg" onclick="location.href='/billing/payments/create/'">
+                        <i class="fas fa-coins me-2"></i>Record Payment
+                    </button>
+                    <button class="btn btn-outline-warning btn-lg" onclick="location.href='/billing/expenses/create/'">
+                        <i class="fas fa-receipt me-2"></i>Add Expense
+                    </button>
+                    <button class="btn btn-outline-info btn-lg" onclick="location.href='/billing/analytics/'">
+                        <i class="fas fa-chart-bar me-2"></i>View Analytics
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Action Button -->
+<button class="btn btn-primary btn-floating" data-bs-toggle="modal" data-bs-target="#quickActionModal">
+    <i class="fas fa-plus"></i>
+</button>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'billing/js/billing.js' %}"></script>
+<script>
+// Override chart initialization for new design
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboardData();
+    initRevenueChart();
+    setupEventListeners();
+});
+
+function initRevenueChart() {
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(139, 92, 246, 0.3)');
+    gradient.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['1 May', '5 May', '10 May', '15 May', '20 May', '25 May', '30 May'],
+            datasets: [{
+                label: 'Revenue',
+                data: [4500, 5200, 4800, 7650, 6200, 8100, 9500],
+                borderColor: '#8b5cf6',
+                backgroundColor: gradient,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#8b5cf6',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: '#1f2937',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    padding: 12,
+                    displayColors: false,
+                    callbacks: {
+                        label: function(context) {
+                            return 'Revenue: $' + context.parsed.y.toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#6b7280'
+                    }
+                },
+                y: {
+                    grid: {
+                        color: '#e5e7eb'
+                    },
+                    ticks: {
+                        color: '#64748b',
+                        callback: function(value) {
+                            return '$' + (value / 1000) + 'K';
+                        }
+                    },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}
+
+function loadDashboardData() {
+    // Simulate loading data
+    document.getElementById('totalRevenue').textContent = '$45,950.00';
+    document.getElementById('totalInvoices').textContent = '156';
+    document.getElementById('totalPayments').textContent = '$38,250.00';
+    document.getElementById('totalExpenses').textContent = '$12,450.00';
+    
+    document.getElementById('revenueChange').textContent = '12.5%';
+    document.getElementById('invoiceChange').textContent = '8.3%';
+    document.getElementById('paymentChange').textContent = '15.2%';
+    document.getElementById('expenseChange').textContent = '5.1%';
+    
+    // Load sample invoices
+    const invoices = [
+        { id: 'INV-001', patient: 'John Doe', amount: '$2,500.00', status: 'Paid', date: '2024-01-15' },
+        { id: 'INV-002', patient: 'Jane Smith', amount: '$1,800.00', status: 'Pending', date: '2024-01-14' },
+        { id: 'INV-003', patient: 'Bob Johnson', amount: '$3,200.00', status: 'Paid', date: '2024-01-13' },
+        { id: 'INV-004', patient: 'Alic Bwn', amount'$950.00', satus: 'Ovede', dat: '2024-01-12' },];
+
+const tbody = document.getElementById('recentInvoices');
+tbody.innerHTML = invoices.map(inv => `
+        <tr>
+            <td><strong>${inv.id</strong></td><td>${inv.patient</td>    <td>${inv.amount</td>          <td><spanclass="badgebadge-${inv.status.toLowerCase()">${inv.status}</span></td>
+            <td>${inv.date}</td>
+        </tr>
+    `).join(''
+}
+
+function setupEventListeners() {
+    const chartPeriod = document.getElementById('chartPeriod');
+    if (chartPeriod) {
+        chartPeriod.addEventListener('change', function() {
+            // Reload chart data based on selected period
+            console.log('Period changed to:', this.value);
+        });
+    }

@@ -1,0 +1,293 @@
+{% load static %}
+<nav class="navbar" data-aos="fade-down">
+    <div class="d-flex align-items-center justify-content-between w-100">
+        <!-- Left Section -->
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-ghost menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="navbar-search">
+                <i class="fas fa-search"></i>
+                <input type="text" class="form-control" placeholder="Search patients, doctors, appointments..." id="globalSearch">
+            </div>
+        </div>
+        
+        <!-- Right Section -->
+        <div class="d-flex align-items-center gap-2">
+            <!-- Theme Toggle -->
+            <button class="btn btn-ghost nav-icon-btn" id="themeToggle" title="Toggle Theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+            
+            <!-- Notifications -->
+            <div class="dropdown">
+                <button class="btn btn-ghost nav-icon-btn position-relative dropdown-toggle" data-bs-toggle="dropdown" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    {% if unread_notifications|length > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {{ unread_notifications|length }}
+                    </span>
+                    {% endif %}
+                </button>
+                <div class="dropdown-menu dropdown-menu-end notification-dropdown shadow-lg border-0">
+                    <div class="dropdown-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Notifications</h6>
+                        <a href="{% url 'dashboard:notifications' %}" class="btn btn-sm btn-primary">View All</a>
+                    </div>
+                    <div class="notification-list">
+                        {% for notification in unread_notifications|slice:":5" %}
+                        <div class="notification-item" data-id="{{ notification.id }}">
+                            <div class="notification-icon notification-{{ notification.notification_type }}">
+                                <i class="fas fa-{% if notification.notification_type == 'success' %}check-circle{% elif notification.notification_type == 'warning' %}exclamation-triangle{% elif notification.notification_type == 'error' %}times-circle{% else %}info-circle{% endif %}"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>{{ notification.title }}</h6>
+                                <p>{{ notification.message|truncatewords:10 }}</p>
+                                <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-bell-slash text-muted" style="font-size: 2rem;"></i>
+                            <p class="text-muted mt-2">No new notifications</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Menu -->
+            <div class="dropdown">
+                <button class="btn btn-ghost user-menu-btn dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                    <div class="user-avatar-small">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="user-name d-none d-md-inline">{{ request.user.username|default:'Admin' }}</span>
+                    <i class="fas fa-chevron-down text-muted"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end user-dropdown shadow-lg border-0">
+                    <div class="dropdown-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="user-avatar-small">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">{{ request.user.username|default:'Admin' }}</h6>
+                                <small class="text-muted">{{ request.user.role|default:'Administrator' }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'dashboard:settings' %}" class="dropdown-item">
+                        <i class="fas fa-cog me-2"></i> Settings
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user me-2"></i> Profile
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{% url 'logout' %}" class="dropdown-item text-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<style>
+.navbar {
+    background: white;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.menu-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.navbar-search {
+    position: relative;
+    max-width: 400px;
+}
+
+.navbar-search i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+}
+
+.navbar-search input {
+    padding-left: 2.5rem;
+    border-radius: 25px;
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    transition: all 0.3s ease;
+}
+
+.navbar-search input:focus {
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.nav-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: #64748b;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.nav-icon-btn:hover {
+    background: #f1f5f9;
+    color: #667eea;
+}
+
+.user-menu-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+}
+
+.user-avatar-small {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.user-name {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.notification-dropdown {
+    width: 350px;
+    padding: 0;
+    margin-top: 0.5rem;
+}
+
+.notification-dropdown .dropdown-header {
+    padding: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.notification-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    gap: 0.75rem;
+    transition: background 0.3s ease;
+}
+
+.notification-item:hover {
+    background: #f8fafc;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.notification-success {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+    color: #10b981;
+}
+
+.notification-warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%);
+    color: #f59e0b;
+}
+
+.notification-error {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
+    color: #ef4444;
+}
+
+.notification-info {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(29, 78, 216, 0.1) 100%);
+    color: #3b82f6;
+}
+
+.notification-content h6 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    color: #1e293b;
+}
+
+.notification-content p {
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+    color: #64748b;
+}
+
+.notification-content small {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+.user-dropdown {
+    width: 250px;
+    margin-top: 0.5rem;
+}
+
+.user-dropdown .dropdown-header {
+    padding: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+}
+
+.user-dropdown .dropdown-item {
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.user-dropdown .dropdown-item:hover {
+    background: #f8fafc;
+    padding-left: 1.25rem;
+}
+
+@media (max-width: 768px) {
+    .navbar-search {
+        display: none;
+    }
+    
+    .user-name {
+        display: none !important;
+    }
+}
+</style>

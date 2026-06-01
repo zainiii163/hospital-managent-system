@@ -1,0 +1,173 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Medical Report Analyzer - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'ai_services/css/medical-reports.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="glass-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-file-medical-alt me-2"></i>Upload Report</h5>
+                </div>
+                <div class="card-body">
+                    <form id="uploadForm">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="patientSelect" class="form-label">Patient</label>
+                            <select class="form-select" id="patientSelect" required>
+                                <option value="">Select Patient</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reportType" class="form-label">Report Type</label>
+                            <select class="form-select" id="reportType" required>
+                                <option value="">Select Type</option>
+                                <option value="lab_report">Lab Report</option>
+                                <option value="prescription">Prescription</option>
+                                <option value="radiology">Radiology Report</option>
+                                <option value="pathology">Pathology Report</option>
+                                <option value="discharge_summary">Discharge Summary</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reportFile" class="form-label">Upload File</label>
+                            <div class="upload-area" id="uploadArea">
+                                <input type="file" class="form-control" id="reportFile" accept=".pdf,.png,.jpg,.jpeg,.tiff,.bmp,.gif" required>
+                                <div class="upload-hint">
+                                    <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                    <p class="mb-0">Drag & drop or click to upload</p>
+                                    <small class="text-muted">PDF or Image (Max 10MB)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" id="uploadBtn">
+                            <i class="fas fa-upload me-2"></i>Upload & Analyze
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Stats Card -->
+            <div class="glass-card mt-3">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">Statistics</h6>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Total Reports</span>
+                        <strong id="totalReports">0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Completed</span>
+                        <strong class="text-success" id="completedReports">0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Processing</span>
+                        <strong class="text-warning" id="processingReports">0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Failed</span>
+                        <strong class="text-danger" id="failedReports">0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Filters -->
+            <div class="glass-card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <select class="form-select" id="filterType">
+                                <option value="">All Types</option>
+                                <option value="lab_report">Lab Report</option>
+                                <option value="prescription">Prescription</option>
+                                <option value="radiology">Radiology</option>
+                                <option value="pathology">Pathology</option>
+                                <option value="discharge_summary">Discharge Summary</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="filterStatus">
+                                <option value="">All Status</option>
+                                <option value="uploaded">Uploaded</option>
+                                <option value="processing">Processing</option>
+                                <option value="completed">Completed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" id="searchInput" placeholder="Search reports...">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-primary w-100" id="refreshBtn">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Grid -->
+            <div id="reportsContainer" class="row g-4">
+                <!-- Report cards will be loaded here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-5" style="display: none;">
+                <i class="fas fa-file-medical-alt fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">No Reports Found</h5>
+                <p class="text-muted">Upload a medical report to get started</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Detail Modal -->
+<div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reportModalTitle">Report Analysis</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="reportModalBody">
+                <!-- Report details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="downloadReportBtn">
+                    <i class="fas fa-download me-2"></i>Download Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Processing Indicator -->
+<div class="modal fade" id="processingModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card">
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border text-primary mb-3" role="status"></div>
+                <h5>Processing Report</h5>
+                <p class="text-muted">Please wait while we analyze your medical report...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'ai_services/js/medical-reports.js' %}"></script>
+{% endblock %}

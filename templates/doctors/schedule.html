@@ -1,0 +1,113 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}My Schedule – Doctor Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-header {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    border-radius: 1.5rem; padding: 2rem; color: white; margin-bottom: 2rem;
+}
+.page-header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: .25rem; }
+.page-header p  { opacity: .85; margin-bottom: 0; }
+.glass-card {
+    background: rgba(255,255,255,0.97);
+    border-radius: 1.25rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    overflow: hidden; margin-bottom: 1.5rem;
+}
+.card-header-bar {
+    padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.card-header-bar h5 { font-weight: 700; margin: 0; color: #1e293b; }
+.day-badge {
+    display: inline-block; padding: .4rem 1rem; border-radius: 2rem;
+    font-weight: 700; font-size: .85rem; text-transform: capitalize;
+    background: linear-gradient(135deg,#f59e0b,#d97706); color: white;
+}
+.schedule-row {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.5rem; border-bottom: 1px solid #f1f5f9;
+    transition: background .2s;
+}
+.schedule-row:last-child { border-bottom: none; }
+.schedule-row:hover { background: #fffbeb; }
+.time-pill {
+    background: rgba(245,158,11,.1); color: #d97706;
+    padding: .35rem .8rem; border-radius: 2rem; font-weight: 600; font-size: .85rem;
+    white-space: nowrap;
+}
+.avail-row {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.5rem; border-bottom: 1px solid #f1f5f9;
+}
+.avail-row:last-child { border-bottom: none; }
+.status-available   { color: #059669; font-weight: 600; }
+.status-unavailable { color: #dc2626; font-weight: 600; }
+.status-emergency_only { color: #d97706; font-weight: 600; }
+.empty-box { text-align: center; padding: 3rem; color: #94a3b8; }
+.empty-box i { font-size: 3rem; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" data-aos="fade-up">
+    <h1><i class="fas fa-clock me-2"></i>My Schedule</h1>
+    <p>Weekly availability &amp; special exceptions</p>
+</div>
+
+<!-- Weekly Schedule -->
+<div class="glass-card" data-aos="fade-up" data-aos-delay="100">
+    <div class="card-header-bar">
+        <h5><i class="fas fa-calendar-week me-2 text-warning"></i>Weekly Schedule</h5>
+    </div>
+    {% if weekly_schedule %}
+        {% for slot in weekly_schedule %}
+        <div class="schedule-row">
+            <span class="day-badge">{{ slot.day_of_week }}</span>
+            {% if slot.is_available %}
+                <span class="time-pill">{{ slot.start_time|time:"g:i A" }} – {{ slot.end_time|time:"g:i A" }}</span>
+                <span class="badge bg-success-subtle text-success">Available</span>
+            {% else %}
+                <span class="text-muted fst-italic">Not available</span>
+                <span class="badge bg-danger-subtle text-danger">Off</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-box">
+            <i class="fas fa-calendar-times text-muted"></i>
+            <p class="mt-2 mb-0">No weekly schedule configured</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Availability Exceptions -->
+<div class="glass-card" data-aos="fade-up" data-aos-delay="200">
+    <div class="card-header-bar">
+        <h5><i class="fas fa-exclamation-circle me-2 text-danger"></i>Availability Exceptions</h5>
+        <span class="badge bg-secondary rounded-pill">{{ availability_exceptions|length }}</span>
+    </div>
+    {% if availability_exceptions %}
+        {% for exc in availability_exceptions %}
+        <div class="avail-row">
+            <div class="fw-600" style="min-width:110px">{{ exc.date|date:"M d, Y" }}</div>
+            <span class="status-{{ exc.status }}">{{ exc.get_status_display }}</span>
+            {% if exc.start_time and exc.end_time %}
+                <span class="time-pill">{{ exc.start_time|time:"g:i A" }} – {{ exc.end_time|time:"g:i A" }}</span>
+            {% endif %}
+            {% if exc.reason %}
+                <span class="text-muted">{{ exc.reason|truncatewords:10 }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-box">
+            <i class="fas fa-calendar-check text-muted"></i>
+            <p class="mt-2 mb-0">No availability exceptions set</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
